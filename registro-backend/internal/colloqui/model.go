@@ -51,6 +51,7 @@ type ColloquioBooking struct {
 	Slot        *ColloquioSlot `json:"slot,omitempty"`
 	ParentName  string         `json:"parent_name,omitempty"`
 	StudentName string         `json:"student_name,omitempty"`
+	TeacherName string `json:"teacher_name,omitempty" db:"teacher_name"`
 }
 
 type CreateSlotRequest struct {
