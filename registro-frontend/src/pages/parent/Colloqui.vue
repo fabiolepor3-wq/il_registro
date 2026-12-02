@@ -107,7 +107,7 @@
             <q-item-section side class="row items-center q-gutter-xs">
               <q-btn v-if="booking.isRemote" color="primary" outline :label="t('parentColloqui.joinMeeting') || 'Partecipa alla Videochiamata'" icon="videocam" size="sm" @click="joinMeeting(booking)" />
               <q-chip v-else size="sm" color="positive" text-color="white" icon="meeting_room" label="In presenza" />
-              <div v-if="n.location || n.aula || n.notes || n.slot_location || n.slot?.location || n.slot?.aula || n.slot?.notes || n.meeting_link" class="text-caption"><b>Aula:</b> {{ n.location || n.aula || n.notes || n.slot_location || n.slot?.location || n.slot?.aula || n.slot?.notes || n.meeting_link }}</div>
+              <div v-if="booking.location || booking.aula || booking.notes || booking.slot_location || booking.slot?.location || booking.slot?.aula || booking.slot?.notes || booking.meeting_link" class="text-caption"><b>Aula:</b> {{ booking.location || booking.aula || booking.notes || booking.slot_location || booking.slot?.location || booking.slot?.aula || booking.slot?.notes || booking.meeting_link }}</div>
               <q-btn flat round icon="delete" color="negative" :aria-label="t('parentColloqui.cancelBooking') || 'Annulla Prenotazione'" @click="cancelBooking(booking.id)">
                 <q-tooltip>{{ t('parentColloqui.cancelBooking') || 'Annulla Prenotazione' }}</q-tooltip>
               </q-btn>
