@@ -16,8 +16,8 @@
        :loading="loading"
        separator="cell"
        dense
-       :pagination="{ rowsPerPage: 0 }"
-       hide-bottom
+       v-model:pagination="pagination"
+       :rows-per-page-options="[0]"
     >
        <template v-slot:header="props">
           <q-tr :props="props">
@@ -265,6 +265,7 @@ const gradesStore = useGradesStore();
 const authStore = useAuthStore();
 
 const loading = ref(false);
+const pagination = ref({ page: 1, rowsPerPage: 0 });
 const isOnline = ref(navigator.onLine);
 const entryData = ref({});
 const initialSnapshot = ref({});
@@ -564,16 +565,3 @@ const deleteGradeConfirm = async () => {
 };
 </script>
 
-<style scoped>
-:deep(.q-table__middle) {
-  max-height: 70vh !important;
-  overflow-y: auto !important;
-  overflow-x: auto !important;
-}
-:deep(.q-table thead th) {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  background: white;
-}
-</style>
