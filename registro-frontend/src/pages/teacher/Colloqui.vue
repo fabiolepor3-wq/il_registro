@@ -237,7 +237,6 @@
                  </div>
 
                  <div class="q-mb-md"><q-btn-toggle v-model="newSlot.mode" no-caps unelevated toggle-color="primary" color="grey-3" text-color="dark" :options="[{ label: 'In presenza', value: 'in_presenza' }, { label: 'A distanza', value: 'a_distanza' }]" /></div><q-input v-model="newSlot.location" :label="newSlot.mode === 'a_distanza' ? 'Link Online (Meet / Zoom)' : 'Aula'" :placeholder="newSlot.mode === 'a_distanza' ? 'Incolla link Meet / Zoom' : 'Es. Aula 5'" placeholder="Es. Aula 5" outlined dense rounded class="q-mt-md" />
-                 <div v-if="b.aula_text" class="text-caption"><b>Aula:</b> {{ b.aula_text }}</div>
 
                  <div class="q-mt-md bg-slate-50 q-pa-sm rounded-borders">
                     <div class="row items-center justify-between">
@@ -299,7 +298,6 @@ const newSlot = reactive({
     type: 'Individual',
     mode: 'in_presenza',
     location: '',
-          aula_text: b.location || b.aula || b.notes || b.slot_location || b.slot?.location || b.slot?.aula || b.slot?.notes || '',
     isRecurring: false,
     recurringUntil: ''
 })
