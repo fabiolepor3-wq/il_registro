@@ -270,16 +270,18 @@ const classOptions = computed(() => {
   }))
 })
 
+const sortCognomeNome = (arr) => [...arr].sort((a, b) => ((a.last_name || a.name || '').localeCompare(b.last_name || b.name || '', 'it')) || ((a.first_name || '').localeCompare(b.first_name || '', 'it')))
+const labelCognomeNome = (s) => s.last_name ? `${s.last_name} ${s.first_name || ''}`.trim() : (s.name || '')
 const studentOptions = computed(() => {
-  return classStudents.value.map(s => ({
-    label: `${s.first_name || s.name} ${s.last_name || ''}`,
+  return sortCognomeNome(classStudents.value).map(s => ({
+    label: labelCognomeNome(s),
     value: s.id
   }))
 })
 
 const dialogStudentOptions = computed(() => {
-  return dialogStudents.value.map(s => ({
-    label: `${s.first_name || s.name} ${s.last_name || ''}`,
+  return sortCognomeNome(dialogStudents.value).map(s => ({
+    label: labelCognomeNome(s),
     value: s.id
   }))
 })
