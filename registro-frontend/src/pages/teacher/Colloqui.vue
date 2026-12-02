@@ -236,7 +236,7 @@
                    </div>
                  </div>
 
-                 <q-input v-model="newSlot.location" label="Aula / Link Online" maxlength="100" placeholder="Es. Aula 5" outlined dense rounded class="q-mt-md" />
+                 <div class="q-mb-md"><q-btn-toggle v-model="newSlot.mode" no-caps unelevated toggle-color="primary" color="grey-3" text-color="dark" :options="[{ label: 'In presenza', value: 'in_presenza' }, { label: 'A distanza', value: 'a_distanza' }]" /></div><q-input v-model="newSlot.location" :label="newSlot.mode === 'a_distanza' ? 'Link Online (Meet / Zoom)' : 'Aula'" :placeholder="newSlot.mode === 'a_distanza' ? 'Incolla link Meet / Zoom' : 'Es. Aula 5'" placeholder="Es. Aula 5" outlined dense rounded class="q-mt-md" />
 
                  <div class="q-mt-md bg-slate-50 q-pa-sm rounded-borders">
                     <div class="row items-center justify-between">
@@ -296,6 +296,7 @@ const newSlot = reactive({
     end: '12:00',
     duration: 15,
     type: 'Individual',
+    mode: 'in_presenza',
     location: '',
     isRecurring: false,
     recurringUntil: ''
@@ -368,7 +369,7 @@ const saveSlots = async () => {
                 start_time: newSlot.start,
                 end_time: newSlot.end,
                 type: newSlot.type,
-                location: newSlot.location,
+                location: newSlot.location || (newSlot.mode === 'a_distanza' ? 'Online' : ''),
                 max_bookings: 1
             })
         }
@@ -381,6 +382,7 @@ const saveSlots = async () => {
         newSlot.end = '12:00'
         newSlot.duration = 15
         newSlot.type = 'Individual'
+        newSlot.mode = 'in_presenza'
         newSlot.location = ''
         newSlot.isRecurring = false
         newSlot.recurringUntil = ''

@@ -211,8 +211,11 @@ const teacherNames = ref({})
 const isUuid = v => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || ''))
 function displayClass(sub) {
   if (!sub) return ''
-  if (sub.class_name && !isUuid(sub.class_name)) return sub.class_name
-  if (classNames.value[sub.class_id]) return classNames.value[sub.class_id]
+  const fromMap = classNames.value[sub.class_id]
+  const clean = v => String(v || '').replace(/^Classe\s+/i, '').trim()
+  if (fromMap && !/^\d+$/.test(clean(fromMap))) return clean(fromMap)
+  if (sub.class_name && !isUuid(sub.class_name) && !/^\d+$/.test(clean(sub.class_name))) return clean(sub.class_name)
+  if (fromMap) return clean(fromMap)
   return 'non indicata'
 }
 function displayTeacher(sub) {
