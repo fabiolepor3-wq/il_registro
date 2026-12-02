@@ -185,8 +185,6 @@ async function loadAvailableSlots(teacherId) {
     if (list.length > 0) {
       availableSlots.value = list.map(s => ({
         id: s.id,
-        date: s.date || '2026-08-10',
-        time: s.time_range || '15:30 - 15:45',
         teacher_id: s.teacher_id
       }))
     } else {

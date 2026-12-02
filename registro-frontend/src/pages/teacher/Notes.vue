@@ -276,14 +276,14 @@ const studentOptions = computed(() => {
   return sortCognomeNome(classStudents.value).map(s => ({
     label: labelCognomeNome(s),
     value: s.id
-  }))
+  })).sort((a, b) => a.label.localeCompare(b.label, 'it'))
 })
 
 const dialogStudentOptions = computed(() => {
   return sortCognomeNome(dialogStudents.value).map(s => ({
     label: labelCognomeNome(s),
     value: s.id
-  }))
+  })).sort((a, b) => a.label.localeCompare(b.label, 'it'))
 })
 
 const filteredNotes = computed(() => {
