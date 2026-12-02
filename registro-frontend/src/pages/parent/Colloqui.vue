@@ -76,6 +76,8 @@
                 <div class="text-h6 text-primary text-weight-bolder q-mt-xs">{{ slot.time }}</div>
                 <div class="text-caption text-grey-7">{{ slotModeLabel(slot) }}</div>
                 <div v-if="slotLocationLabel(slot)" class="text-caption text-grey-7">{{ slotLocationLabel(slot) }}</div>
+                <div v-if="slot.notes" class="text-caption text-grey-7">Note: {{ slot.notes }}</div>
+                <div v-if="slotLocationLabel(slot)" class="text-caption text-grey-7">{{ slotLocationLabel(slot) }}</div>
                 <div v-if="slot.notes || slot.note" class="text-caption text-grey-7">Note: {{ slot.notes || slot.note }}</div>
               </q-card-section>
 
