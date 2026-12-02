@@ -196,10 +196,7 @@ async function loadAvailableSlots(teacherId) {
       ]
     }
   } catch (err) {
-    availableSlots.value = [
-      { id: 'slot-1', date: '2026-08-10', time: '15:30 - 15:45', teacher_id: teacherId },
-      { id: 'slot-2', date: '2026-08-10', time: '15:45 - 16:00', teacher_id: teacherId }
-    ]
+    availableSlots.value = []
   } finally {
     loadingSlots.value = false
   }
@@ -211,14 +208,12 @@ async function loadMyBookings() {
     const list = res.data || []
     myBookings.value = list.map(b => ({
       id: b.id,
-      teacher: b.teacher_name || 'Prof. Mario Rossi',
+      teacher: b.teacher_name || 'Docente non indicato',
       date: b.date || '2026-08-10',
       time: b.time || '15:30'
     }))
   } catch (err) {
-    myBookings.value = [
-      { id: 'b-1', teacher: 'Prof. Mario Rossi', date: '2026-08-10', time: '15:30' }
-    ]
+    myBookings.value = []
   }
 }
 

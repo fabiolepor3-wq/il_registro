@@ -85,7 +85,7 @@
         <div class="text-h6">{{ t('substitutionsPage.noSubsToday') }}</div>
       </div>
 
-      <q-list v-else separator class="rounded-lg">
+      <q-list v-else separator class="rounded-lg" style="max-height: 60vh; overflow-y: auto;">
         <q-item v-for="sub in filteredSubstitutions" :key="sub.id" class="q-py-md">
           <q-item-section avatar>
             <q-avatar color="primary" text-color="white" font-size="16px" class="text-weight-bold">
@@ -95,10 +95,10 @@
 
           <q-item-section>
             <q-item-label class="text-weight-bold text-slate-800 text-subtitle1">
-              Ora {{ sub.hour || sub.hour_index || 1 }} — Classe {{ sub.class_name || sub.class_id || 'N/D' }}
+              Ora {{ sub.hour || sub.hour_index || 1 }} — Classe {{ displayClass(sub) }}
             </q-item-label>
             <q-item-label caption class="text-slate-600">
-              Data: <strong>{{ formatDate(sub.date) }}</strong> · Docente Assente: <strong>{{ sub.absent_teacher_name || sub.absent_teacher_id }}</strong>
+              Data: <strong>{{ formatDate(sub.date) }}</strong> · Docente Assente: <strong>{{ sub.absent_teacher_name || 'Docente non indicato' }}</strong>
             </q-item-label>
             <q-item-label caption class="text-slate-500" v-if="sub.subject_name">
               Materia: {{ sub.subject_name }}
@@ -146,7 +146,7 @@
         <q-card-section class="bg-primary text-white row items-center justify-between q-py-md">
           <div>
             <div class="text-h6 text-weight-bold">Appello Sostituzione</div>
-            <div class="text-caption">Classe {{ currentSub?.class_name || currentSub?.class_id }} · Data {{ formatDate(currentSub?.date) }}</div>
+            <div class="text-caption">Classe {{ currentSub ? displayClass(currentSub) : '' }} · Data {{ formatDate(currentSub?.date) }}</div>
           </div>
           <q-btn icon="close" flat round dense v-close-popup :aria-label="$t('common.close') || 'Chiudi'" />
         </q-card-section>
@@ -206,6 +206,23 @@ import api from 'src/services/api'
 const $q = useQuasar()
 const { t } = useI18n()
 const substitutionsStore = useSubstitutionsStore()
+const classNames = ref({})
+const isUuid = v => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || ''))
+function displayClass(sub) {
+  if (!sub) return ''
+  if (sub.class_name && !isUuid(sub.class_name)) return sub.class_name
+  if (classNames.value[sub.class_id]) return classNames.value[sub.class_id]
+  return 'Classe non indicata'
+}
+async function loadClassNames() {
+  try {
+    const res = await api.get('/classes')
+    const list = res.data?.classes || res.data || []
+    const map = {}
+    list.forEach(c => { if (c.id) map[c.id] = c.name || c.class_name || c.label || c.id })
+    classNames.value = map
+  } catch (e) { /* se /classes non risponde, resta 'Classe non indicata' */ }
+}
 
 function getCurrentWeekFormat() {
   const d = new Date()
