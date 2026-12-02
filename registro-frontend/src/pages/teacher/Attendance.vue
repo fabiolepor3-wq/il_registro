@@ -74,12 +74,16 @@
     </q-banner>
 
     <!-- Read-Only Banner: another teacher has signed this hour -->
-    <q-banner v-if="isReadOnly && !isSubstitutionMode" class="bg-blue-grey-1 text-blue-grey-9 rounded-xl border border-blue-grey-3 q-mb-md shadow-soft">
+    <q-banner v-if="isFormLocked && !isSubstitutionMode" class="bg-blue-grey-1 text-blue-grey-9 rounded-xl border border-blue-grey-3 q-mb-md shadow-soft">
       <template v-slot:avatar>
         <q-icon name="lock" color="blue-grey-7" size="24px" />
       </template>
       <div class="text-weight-bold">{{ $t('classRegister.readOnlyBannerTitle', { hour: selectedHour, teacher: signedByTeacherName }) }}</div>
       <div class="text-caption">{{ $t('classRegister.readOnlyBannerDesc') }}</div>
+      <div class="q-mt-sm">
+        <q-btn v-if="!isCoTeachingSigning" label="Firma come compresenza" icon="people" color="deep-purple" dense no-caps @click="startCoTeachingSignature" />
+        <q-badge v-else color="deep-purple" class="q-ml-sm">Stai firmando in compresenza</q-badge>
+      </div>
     </q-banner>
 
     <!-- Summary Cards (compact) -->
@@ -198,12 +202,12 @@
                         outlined
                         dense
                         :placeholder="$t('classRegister.topicPlaceholder')"
-                        :readonly="isReadOnly"
-                        :bg-color="isReadOnly ? 'grey-2' : 'white'"
+                        :readonly="isFormLocked"
+                        :bg-color="isFormLocked ? 'grey-2' : 'white'"
                     >
                         <template v-slot:append>
                             <q-btn
-                                v-if="!isReadOnly && !isSubstitutionMode"
+                                v-if="!isFormLocked && !isSubstitutionMode"
                                 round
                                 dense
                                 flat
@@ -225,7 +229,7 @@
                         :label="$t('classRegister.lessonTypeLabel')"
                         outlined
                         dense
-                        :readonly="isReadOnly"
+                        :readonly="isFormLocked"
                     />
                 </div>
                 <div class="col-12 col-md-4">
@@ -239,7 +243,7 @@
                         :label="$t('classRegister.activityTypeLabel')"
                         outlined
                         dense
-                        :readonly="isReadOnly"
+                        :readonly="isFormLocked"
                     >
                         <template v-slot:option="scope">
                             <q-item v-bind="scope.itemProps">
@@ -255,10 +259,10 @@
                     </q-select>
                 </div>
                 <div class="col-12 col-md-2 row items-center">
-                    <q-toggle v-model="isCoTeaching" :label="$t('classRegister.coTeaching')" color="deep-purple" dense :disable="isReadOnly" />
+                    <q-toggle v-model="isCoTeaching" :label="$t('classRegister.coTeaching')" color="deep-purple" dense :disable="isFormLocked" />
                 </div>
                 <div class="col-12 col-md-3">
-                    <q-input v-model="lessonNotes" :label="$t('classRegister.notesLabel')" outlined dense autogrow :placeholder="$t('classRegister.notesPlaceholder')" :readonly="isReadOnly" />
+                    <q-input v-model="lessonNotes" :label="$t('classRegister.notesLabel')" outlined dense autogrow :placeholder="$t('classRegister.notesPlaceholder')" :readonly="isFormLocked" />
                 </div>
                 <div v-if="isPctoOrOrientamento" class="col-12">
                     <q-banner class="bg-blue-1 text-blue-9 rounded-borders" dense>
@@ -270,7 +274,7 @@
 
             <!-- Homework Accordion -->
             <div class="q-mt-sm">
-                <q-toggle v-model="assignHomework" :label="$t('classRegister.assignHomework')" color="orange" dense :disable="isReadOnly" />
+                <q-toggle v-model="assignHomework" :label="$t('classRegister.assignHomework')" color="orange" dense :disable="isFormLocked" />
                 <div v-if="assignHomework" class="row q-col-gutter-md q-mt-xs">
                     <div class="col-12 col-md-8">
                         <q-input v-model="homeworkDesc" :label="$t('classRegister.homeworkDesc')" outlined dense autogrow :placeholder="$t('classRegister.homeworkDescPlaceholder')" />
@@ -353,7 +357,7 @@
             color="teal-9"
             class="q-px-sm rounded-lg"
             @click="setAllMeals('standard')"
-            :disable="isReadOnly"
+            :disable="isFormLocked"
           />
           <q-btn
             unelevated dense
@@ -372,7 +376,7 @@
             class="q-px-md rounded-lg text-weight-bold shadow-soft"
             :loading="savingMeals"
             @click="saveMealsBatch"
-            :disable="isReadOnly"
+            :disable="isFormLocked"
           />
         </div>
       </q-card-section>
@@ -399,7 +403,7 @@
                     dense outlined
                     style="min-width: 130px;"
                     options-dense
-                    :disable="isReadOnly"
+                    :disable="isFormLocked"
                   />
                 </div>
                 <div v-if="studentMealMap[student.id].meal_type === 'dieta_sanitaria' || studentMealMap[student.id].meal_type === 'dieta_etico_religiosa'" class="q-mt-xs">
@@ -408,7 +412,7 @@
                     placeholder="Specificare allergia / intolleranza / richiesta..."
                     dense outlined
                     class="text-caption"
-                    :disable="isReadOnly"
+                    :disable="isFormLocked"
                   />
                 </div>
               </q-card>
@@ -441,7 +445,7 @@
                     color="primary"
                     class="q-px-md rounded-lg text-weight-bold full-width-xs"
                     @click="markAllPresent"
-                    :disable="loading || isReadOnly"
+                    :disable="loading || isFormLocked"
                 />
             </div>
         </q-toolbar>
@@ -550,7 +554,7 @@
                             unelevated
                             no-caps
                             dense
-                            :disable="isReadOnly"
+                            :disable="isFormLocked"
                             :toggle-color="getStatusToggleColor(student.status)"
                             :toggle-text-color="student.status === 'Late' ? 'black' : 'white'"
                             class="attendance-segmented-toggle full-width"
@@ -677,7 +681,7 @@
                             unelevated
                             dense
                             no-caps
-                            :disable="isReadOnly"
+                            :disable="isFormLocked"
                             :toggle-color="getStatusToggleColor(student.status)"
                             :toggle-text-color="student.status === 'Late' ? 'black' : 'white'"
                             class="attendance-segmented-toggle"
@@ -757,17 +761,17 @@
             <div class="col-12 col-sm-auto row items-center justify-end q-gutter-sm">
                 <q-btn-dropdown
                   split
-                  :label="isReadOnly ? $t('classRegister.readOnlySaveBtn') : (currentHourLesson ? $t('classRegister.updateSaveBtn') : $t('classRegister.saveBtn'))"
-                  :color="isReadOnly ? 'grey-6' : isSubstitutionMode ? 'deep-orange' : 'primary'"
+                  :label="isFormLocked ? $t('classRegister.readOnlySaveBtn') : (currentHourLesson ? $t('classRegister.updateSaveBtn') : $t('classRegister.saveBtn'))"
+                  :color="isFormLocked ? 'grey-6' : isSubstitutionMode ? 'deep-orange' : 'primary'"
                   size="md"
-                  :icon="isReadOnly ? 'lock' : 'cloud_done'"
+                  :icon="isFormLocked ? 'lock' : 'cloud_done'"
                   class="rounded-lg text-weight-bold shadow-soft full-width-xs"
                   @click="saveUnifiedRecord"
                   :loading="saving"
-                  :disable="!selectedClass || isReadOnly"
+                  :disable="!selectedClass || isFormLocked"
                 >
                     <q-list dense class="rounded-borders">
-                        <q-item clickable v-close-popup @click="saveMultiHour(2)" :disable="selectedHour >= 8 || isReadOnly">
+                        <q-item clickable v-close-popup @click="saveMultiHour(2)" :disable="selectedHour >= 8 || isFormLocked">
                             <q-item-section avatar>
                                 <q-icon name="filter_2" color="primary" />
                             </q-item-section>
@@ -776,7 +780,7 @@
                                 <q-item-label caption>{{ $t('classRegister.sign2HoursDesc', { start: selectedHour, end: Number(selectedHour) + 1 }) }}</q-item-label>
                             </q-item-section>
                         </q-item>
-                        <q-item clickable v-close-popup @click="saveMultiHour(3)" :disable="selectedHour >= 7 || isReadOnly">
+                        <q-item clickable v-close-popup @click="saveMultiHour(3)" :disable="selectedHour >= 7 || isFormLocked">
                             <q-item-section avatar>
                                 <q-icon name="filter_3" color="primary" />
                             </q-item-section>
@@ -1049,6 +1053,7 @@ const lessonType = ref('Frontale')
 const activityType = ref('standard')
 const lessonSubjectId = ref(null)
 const isCoTeaching = ref(false)
+const isCoTeachingSigning = ref(false)
 const lessonNotes = ref('')
 const assignHomework = ref(false)
 const homeworkDesc = ref('')
@@ -1185,6 +1190,19 @@ const isReadOnly = computed(() => {
 })
 
 const signedByTeacherName = computed(() => currentHourLesson.value?.teacher_name || 'altro docente')
+
+// Form bloccato solo se l'ora è di un altro docente E non si sta firmando in compresenza
+const isFormLocked = computed(() => isReadOnly.value && !isCoTeachingSigning.value)
+
+function startCoTeachingSignature() {
+    isCoTeachingSigning.value = true
+    isCoTeaching.value = true
+    lessonTopic.value = ''
+    lessonNotes.value = ''
+    lessonType.value = 'Frontale'
+    activityType.value = 'standard'
+    assignHomework.value = false
+}
 
 const hasCurrentHourAttendance = computed(() => {
     return allTodayAttendance.value.some(r => String(r.hour) === String(selectedHour.value))
@@ -1452,7 +1470,7 @@ const fetchData = async () => {
 
         // Pre-fill lesson topic from existing lesson for this hour
         // Only populate editable fields if the lesson belongs to the current teacher
-        const existingLesson = dailyLessons.value.find(l => String(l.hour) === String(selectedHour.value))
+        const existingLesson = dailyLessons.value.find(l => String(l.hour) === String(selectedHour.value) && l.teacher_id === currentTeacherId.value) || dailyLessons.value.find(l => String(l.hour) === String(selectedHour.value))
         if (existingLesson && existingLesson.teacher_id === currentTeacherId.value) {
             // Own lesson: pre-fill all fields
             lessonTopic.value = existingLesson.topic || ''
@@ -1572,8 +1590,9 @@ const saveUnifiedRecord = async () => {
                 notes: lessonNotes.value
             }
             
-            let lessonId = currentHourLesson.value?.id
-            if (currentHourLesson.value && !isReadOnly.value) {
+            const ownHourLesson = dailyLessons.value.find(l => String(l.hour) === String(selectedHour.value) && l.teacher_id === currentTeacherId.value)
+            let lessonId = ownHourLesson?.id
+            if (ownHourLesson) {
                 await executeWithOfflineQueue(
                     { url: `/lessons/${lessonId}`, method: 'put', data: lessonPayload },
                     { title: `Aggiorna Lezione - Ora ${selectedHour.value}` }
