@@ -240,7 +240,7 @@ function buildClassLabel(c) {
   if (full && !/^\d+$/.test(String(full).trim())) return String(full)
   let base = String(c.name || c.class_name || c.code || full || '').trim()
   const sez = String(c.section || c.sezione || c.letter || c.class_section || '').trim()
-  const track = String(c.track || c.indirizzo || c.specialization || c.course || c.suffix || '').trim()
+  const track = String(c.articolazione || c.track || c.indirizzo || c.specialization || c.course || c.suffix || '').trim()
   if (sez && base && !base.toUpperCase().includes(sez.toUpperCase())) base = base + sez
   if (!base && c.grade) base = String(c.grade) + sez
   if (track && base && !base.toUpperCase().includes(track.toUpperCase())) base = base + '-' + track
