@@ -231,12 +231,24 @@ async function loadTeacherNames() {
     teacherNames.value = map
   } catch (e) { /* resta 'Docente non indicato' */ }
 }
+function buildClassLabel(c) {
+  if (!c) return ''
+  const full = c.display_name || c.full_name || c.label || ''
+  if (full && !/^\d+$/.test(String(full).trim())) return String(full)
+  let base = String(c.name || c.class_name || c.code || full || '').trim()
+  const sez = String(c.section || c.sezione || c.letter || c.class_section || '').trim()
+  const track = String(c.track || c.indirizzo || c.specialization || c.course || c.suffix || '').trim()
+  if (sez && base && !base.toUpperCase().includes(sez.toUpperCase())) base = base + sez
+  if (!base && c.grade) base = String(c.grade) + sez
+  if (track && base && !base.toUpperCase().includes(track.toUpperCase())) base = base + '-' + track
+  return base || String(c.id || '')
+}
 async function loadClassNames() {
   try {
     const res = await api.get('/classes')
     const list = res.data?.classes || res.data || []
     const map = {}
-    list.forEach(c => { if (c.id) map[c.id] = c.name || c.class_name || c.label || c.id })
+    list.forEach(c => { if (c.id) map[c.id] = buildClassLabel(c) })
     classNames.value = map
   } catch (e) { /* se /classes non risponde, resta 'Classe non indicata' */ }
 }
