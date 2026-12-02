@@ -336,13 +336,18 @@ const isAssignedToCurrentTeacher = (s, user) => {
 const availableSubjectOptions = computed(() => {
   const allSubjects = gradesStore.subjects || [];
   const user = authStore.user;
-  if (!user || ['admin', 'superadmin', 'secretary'].includes(user.role)) {
-    return allSubjects;
+  let filtered = allSubjects;
+  if (user && !['admin', 'superadmin', 'secretary'].includes(user.role)) {
+    filtered = allSubjects.filter(s => {
+      return isAssignedToCurrentTeacher(s, user) || isCivicaSubject(s);
+    });
   }
-
-  // Mostra ESCLUSIVAMENTE le materie assegnate dalla segreteria al docente loggato + Educazione Civica
-  return allSubjects.filter(s => {
-    return isAssignedToCurrentTeacher(s, user) || isCivicaSubject(s);
+  const seen = new Set();
+  return filtered.filter(s => {
+    const key = s.subject_id || s.subject_name || s.name;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
   });
 });
 const viewMode = ref('table');
