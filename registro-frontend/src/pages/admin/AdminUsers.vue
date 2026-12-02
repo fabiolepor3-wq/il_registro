@@ -189,6 +189,13 @@
               outlined
               :rules="[val => !!val || 'Campo obbligatorio', val => /.+@.+\..+/.test(val) || 'Email non valida']"
             />
+            <q-input
+              v-model="adminForm.password"
+              label="Password * (minimo 8 caratteri)"
+              type="password"
+              outlined
+              :rules="[val => !!val || 'Campo obbligatorio', val => val.length >= 8 || 'Minimo 8 caratteri']"
+            />
             
             <q-select
               v-model="adminForm.school_id"
@@ -218,7 +225,7 @@
             
             <div v-if="!editingAdmin" class="text-caption text-grey-7 q-mt-sm">
               <q-icon name="info" /> 
-              Verrà inviata una email all'utente per impostare la password.
+              Inserisci la password che userà per entrare.
             </div>
 
             <div class="row justify-end q-gutter-sm q-mt-lg">
@@ -294,6 +301,7 @@ const pagination = ref({
 })
 
 const adminForm = reactive({
+  password: '',
   first_name: '',
   last_name: '',
   email: '',
@@ -360,7 +368,7 @@ const onRequest = (props) => {
 const openCreateDialog = () => {
   editingAdmin.value = null
   Object.assign(adminForm, {
-    first_name: '', last_name: '', email: '', school_id: null, role: 'admin', is_active: true
+    first_name: '', last_name: '', email: '', school_id: null, role: 'admin', is_active: true, password: ''
   })
   showDialog.value = true
 }
@@ -373,7 +381,8 @@ const editAdmin = (row) => {
     email: row.email,
     school_id: row.school_id,
     role: 'admin',
-    is_active: row.is_active
+    is_active: row.is_active,
+    password: ''
   })
   showDialog.value = true
 }
@@ -382,7 +391,7 @@ const saveAdmin = async () => {
   saving.value = true
   try {
     if (editingAdmin.value) {
-      await adminService.updateAdmin(editingAdmin.value.id, adminForm)
+      { const { password, ...toUpdate } = adminForm; if (password) toUpdate.password = password; await adminService.updateAdmin(editingAdmin.value.id, toUpdate) }
       $q.notify({ type: 'positive', message: 'Admin aggiornato' })
     } else {
       await adminService.createAdmin(adminForm)
