@@ -107,6 +107,7 @@
             <q-item-section side class="row items-center q-gutter-xs">
               <q-btn v-if="booking.isRemote" color="primary" outline :label="t('parentColloqui.joinMeeting') || 'Partecipa alla Videochiamata'" icon="videocam" size="sm" @click="joinMeeting(booking)" />
               <q-chip v-else size="sm" color="positive" text-color="white" icon="meeting_room" label="In presenza" />
+              <div v-if="b.aula_text" class="text-caption"><b>Aula:</b> {{ b.aula_text }}</div>
               <q-btn flat round icon="delete" color="negative" :aria-label="t('parentColloqui.cancelBooking') || 'Annulla Prenotazione'" @click="cancelBooking(booking.id)">
                 <q-tooltip>{{ t('parentColloqui.cancelBooking') || 'Annulla Prenotazione' }}</q-tooltip>
               </q-btn>
@@ -193,6 +194,7 @@ async function loadAvailableSlots(teacherId) {
         time: (s.start_time || s.time || '').slice(0, 5),
         end_time: (s.end_time || '').slice(0, 5),
         location: s.location || s.luogo || '',
+          aula_text: b.location || b.aula || b.notes || b.slot_location || b.slot?.location || b.slot?.aula || b.slot?.notes || '',
         notes: s.notes || '',
         teacher_name: s.teacher_name || ''
       }))
