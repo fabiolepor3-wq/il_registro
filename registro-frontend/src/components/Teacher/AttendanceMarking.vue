@@ -229,7 +229,7 @@ const fetchStudentsAndAttendance = async () => {
   try {
     const res = await attendanceService.getAttendance(selectedClassId.value, dateVal.value)
     const rawData = res.data || []
-    students.value = rawData.map(s => ({ id: s.student_id, name: `${s.first_name} ${s.last_name}` }))
+    students.value = rawData.map(s => ({ id: s.student_id, name: `${s.last_name}, ${s.first_name}`, _last: s.last_name, _first: s.first_name })).sort((a,b) => (a._last||'').localeCompare(b._last||'') || (a._first||'').localeCompare(b._first||''))
     
     Object.keys(attendanceMap).forEach(k => delete attendanceMap[k])
     rawData.forEach(s => {
