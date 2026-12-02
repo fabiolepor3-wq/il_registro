@@ -90,7 +90,7 @@ import { useAttendanceStore } from '@/stores/attendance';
 
 const { t } = useI18n();
 const attendanceStore = useAttendanceStore();
-const localRecords = computed(() => attendanceStore.records);
+const localRecords = computed(() => [...attendanceStore.records].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'it')));
 
 const showNoteDialog = ref(false);
 const showLateDialog = ref(false);
