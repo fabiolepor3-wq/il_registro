@@ -16,6 +16,8 @@
        :loading="loading"
        separator="cell"
        dense
+       :pagination="{ rowsPerPage: 0 }"
+       hide-bottom
     >
        <template v-slot:header="props">
           <q-tr :props="props">
@@ -315,6 +317,13 @@ const studentsWithGrades = computed(() => {
                 ...s,
                 average: avg
             };
+        }).sort((a, b) => {
+            const la = (a.last_name || (a.full_name || '').split(',')[0] || '').trim().toLowerCase();
+            const lb = (b.last_name || (b.full_name || '').split(',')[0] || '').trim().toLowerCase();
+            if (la !== lb) return la.localeCompare(lb, 'it');
+            const fa = (a.first_name || (a.full_name || '').split(',')[1] || '').trim().toLowerCase();
+            const fb = (b.first_name || (b.full_name || '').split(',')[1] || '').trim().toLowerCase();
+            return fa.localeCompare(fb, 'it');
         });
     }
     return [];
