@@ -563,3 +563,17 @@ const deleteGradeConfirm = async () => {
     });
 };
 </script>
+
+<style scoped>
+:deep(.q-table__middle) {
+  max-height: 70vh !important;
+  overflow-y: auto !important;
+  overflow-x: auto !important;
+}
+:deep(.q-table thead th) {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: white;
+}
+</style>
