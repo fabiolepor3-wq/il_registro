@@ -349,7 +349,7 @@ func (r *repository) GetAnalytics(ctx context.Context, schoolID string) (*Analyt
 	}
 
 	topQuery := `
-		SELECT u.first_name || ' ' || u.last_name
+		SELECT u.last_name || ', ' || u.first_name
 		FROM attendance a
 		JOIN users u ON u.id = a.student_id::uuid
 		WHERE a.school_id = $1 AND a.status = 'Absent'
@@ -450,7 +450,7 @@ func (r *repository) FindJustificationByID(id string) (*Justification, error) {
 
 func (r *repository) FindPendingJustifications(classID, schoolID string) ([]Justification, error) {
 	query := `
-		SELECT j.id, j.student_id, COALESCE(u.first_name || ' ' || u.last_name, 'Studente') AS student_name, j.start_date, j.end_date, j.reason, j.status 
+		SELECT j.id, j.student_id, COALESCE(u.last_name || ', ' || u.first_name, 'Studente') AS student_name, j.start_date, j.end_date, j.reason, j.status 
 		FROM justifications j
 		JOIN users u ON j.student_id = u.id::uuid
 		LEFT JOIN students s ON s.user_id = u.id::uuid
@@ -477,7 +477,7 @@ func (r *repository) FindPendingJustifications(classID, schoolID string) ([]Just
 
 func (r *repository) FindPendingJustificationsForTeacher(ctx context.Context, teacherID, schoolID string) ([]Justification, error) {
 	query := `
-		SELECT j.id, j.student_id, COALESCE(u.first_name || ' ' || u.last_name, 'Studente') AS student_name, j.start_date, j.end_date, j.reason, j.status 
+		SELECT j.id, j.student_id, COALESCE(u.last_name || ', ' || u.first_name, 'Studente') AS student_name, j.start_date, j.end_date, j.reason, j.status 
 		FROM justifications j
 		JOIN users u ON j.student_id = u.id::uuid
 		JOIN students s ON s.user_id = u.id::uuid

@@ -294,7 +294,7 @@ func (s *service) GetClassGrades(ctx context.Context, actorID string, actorRole 
 
 		resp.Students = append(resp.Students, StudentGradeSummary{
 			StudentID:      sID,
-			FullName:       u.FirstName + " " + u.LastName,
+			FullName:       u.LastName + ", " + u.FirstName,
 			AvgSemester1:   avg1,
 			AvgSemester2:   avg2,
 			Grades:         gList,
