@@ -94,6 +94,9 @@ func (r *PostgresRepository) CreateSlot(ctx context.Context, slot *ColloquioSlot
 	if slot.Type == "" {
 		slot.Type = TypeIndividual
 	}
+	if len(slot.Location) > 100 {
+		slot.Location = slot.Location[:100]
+	}
 
 	query := `
 		INSERT INTO colloquio_slots (id, teacher_id, school_id, date, start_time, end_time, max_bookings, booking_count, type, location, is_cancelled, created_at)
