@@ -1403,6 +1403,7 @@ const onClassChange = async () => {
 }
 
 const fetchData = async () => {
+    isCoTeachingSigning.value = false
     if (!selectedClass.value) return
 
     loading.value = true
