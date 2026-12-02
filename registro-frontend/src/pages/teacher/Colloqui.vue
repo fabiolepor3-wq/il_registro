@@ -362,18 +362,16 @@ const saveSlots = async () => {
     
     savingSlots.value = true
     try {
-        const payload = {
-            dates: newSlot.dates,
-            start_time: newSlot.start,
-            end_time: newSlot.end,
-            duration: newSlot.duration,
-            type: newSlot.type,
-            location: newSlot.location,
-            is_recurring: newSlot.isRecurring,
-            recurring_until: newSlot.isRecurring ? newSlot.recurringUntil : null
+        for (const d of newSlot.dates) {
+            await api.post('/colloqui/slots', {
+                date: d,
+                start_time: newSlot.start,
+                end_time: newSlot.end,
+                type: newSlot.type,
+                location: newSlot.location,
+                max_bookings: 1
+            })
         }
-
-        await api.post('/colloqui/slots', payload)
         $q.notify({ color: 'positive', message: 'Disponibilità generate con successo' })
         showSlotDialog.value = false
         
