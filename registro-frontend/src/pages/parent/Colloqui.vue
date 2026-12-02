@@ -100,7 +100,7 @@
             <q-item-section>
               <q-item-label class="text-weight-bold text-subtitle1">{{ booking.teacher }}</q-item-label>
               <q-item-label caption>
-                {{ t('parentColloqui.date') || 'Data' }}: <strong>{{ formatDateIT(booking.date) }}</strong> - {{ t('parentColloqui.time') || 'Orario' }}: <strong>{{ booking.time }}</strong>
+                {{ t('parentColloqui.date') || 'Data' }}: <strong>{{ formatDateIT(booking.date) }}</strong> - {{ t('parentColloqui.time') || 'Orario' }}: <strong>{{ booking.time }}</strong><br />{{ bookingModeLabel(booking) }}<span v-if="booking.location"> - {{ booking.location }}</span><span v-if="booking.notes"><br />Note: {{ booking.notes }}</span>
               </q-item-label>
               <q-item-label caption>{{ bookingModeLabel(booking) }}</q-item-label>
               <q-item-label v-if="booking.locationLabel" caption>{{ booking.locationLabel }}</q-item-label>
@@ -191,7 +191,13 @@ async function loadAvailableSlots(teacherId) {
     if (list.length > 0) {
       availableSlots.value = list.map(s => ({
         id: s.id,
-        teacher_id: s.teacher_id
+        teacher_id: s.teacher_id,
+        date: (s.date || '').slice(0, 10),
+        time: (s.start_time || s.time || '').slice(0, 5),
+        end_time: (s.end_time || '').slice(0, 5),
+        location: s.location || s.luogo || '',
+        notes: s.notes || '',
+        teacher_name: s.teacher_name || ''
       }))
     } else {
       availableSlots.value = []
@@ -219,6 +225,10 @@ async function loadMyBookings() {
         teacher: b.teacher_name || b.slot?.teacher_name || b.slot?.teacherName || b.teacherName || 'Docente non indicato',
         date: (b.date || b.slot?.date || '').slice(0, 10),
         time: (b.time || b.slot?.time || b.slot?.start_time || '').slice(0, 5),
+      location: b.slot?.location || b.location || '',
+      notes: b.notes || b.slot?.notes || '',
+      isRemote: /a distanza|online|meet|zoom|http/i.test(b.slot?.location || b.location || ''),
+      modeLabel: /a distanza|online|meet|zoom|http/i.test(b.slot?.location || b.location || '') ? 'A distanza' : 'In presenza',
         location: loc,
         locationLabel: cleanLoc ? (remote ? ('Link: ' + cleanLoc) : ('Aula: ' + cleanLoc)) : '',
         notes: b.notes || b.note || b.slot?.notes || b.slot?.note || '',
