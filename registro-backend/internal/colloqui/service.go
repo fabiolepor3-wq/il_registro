@@ -90,6 +90,10 @@ func (s *serviceImpl) CreateSlot(ctx context.Context, teacherUserID, schoolID st
 		slotType = TypeIndividual
 	}
 
+	loc := req.Location
+	if len(loc) > 100 {
+		loc = loc[:100]
+	}
 	slot := &ColloquioSlot{
 		TeacherID:   teacherProfileID,
 		SchoolID:    schoolID,
@@ -98,7 +102,7 @@ func (s *serviceImpl) CreateSlot(ctx context.Context, teacherUserID, schoolID st
 		EndTime:     req.EndTime,
 		MaxBookings: maxBookings,
 		Type:        slotType,
-		Location:    req.Location,
+		Location:    loc,
 	}
 
 	if err := s.repo.CreateSlot(ctx, slot); err != nil {
@@ -316,7 +320,7 @@ func (s *serviceImpl) CreateAssembly(ctx context.Context, actorRole, teacherID, 
 		EndTime:     req.EndTime,
 		MaxBookings: maxBookings,
 		Type:        TypeAssembly,
-		Location:    req.Location,
+		Location:    loc,
 	})
 }
 

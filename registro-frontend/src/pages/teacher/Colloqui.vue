@@ -236,7 +236,7 @@
                    </div>
                  </div>
 
-                 <q-input v-model="newSlot.location" label="Aula / Link Online" outlined dense rounded class="q-mt-md" />
+                 <q-input v-model="newSlot.location" label="Aula / Link Online" maxlength="100" placeholder="Es. Aula 5" outlined dense rounded class="q-mt-md" />
 
                  <div class="q-mt-md bg-slate-50 q-pa-sm rounded-borders">
                     <div class="row items-center justify-between">
