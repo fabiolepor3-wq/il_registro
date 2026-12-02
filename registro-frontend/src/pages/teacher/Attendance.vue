@@ -1579,6 +1579,7 @@ const saveUnifiedRecord = async () => {
             { title: `Presenze Classe - Ora ${selectedHour.value}` }
         )
 
+        if (!effectiveSubjectId && currentHourLesson.value?.subject_id) effectiveSubjectId = currentHourLesson.value.subject_id
         // 2. Save Lesson Signature if topic specified
         if (lessonTopic.value?.trim()) {
             const lessonPayload = {
@@ -1595,7 +1596,6 @@ const saveUnifiedRecord = async () => {
             }
             
             const ownHourLesson = dailyLessons.value.find(l => String(l.hour) === String(selectedHour.value) && l.teacher_id === currentTeacherId.value)
-            if (!effectiveSubjectId && currentHourLesson.value?.subject_id) effectiveSubjectId = currentHourLesson.value.subject_id
             let lessonId = ownHourLesson?.id
             if (ownHourLesson) {
                 await executeWithOfflineQueue(
