@@ -333,6 +333,10 @@ async function openAttendanceModal(sub) {
       if (!cognome && s.name) {
         const parts = String(s.name).trim().split(/\s+/)
         cognome = parts.pop() || ''
+        const prefissi = ['DE', 'DI', 'DA', 'DEL', 'DELLA', 'DELLO', 'DEI', 'DEGLI', 'LA', 'LO', 'LE', 'VAN', 'VON']
+        if (parts.length && prefissi.includes(String(parts[parts.length - 1]).toUpperCase())) {
+          cognome = parts.pop() + ' ' + cognome
+        }
         nome = parts.join(' ')
       }
       return { ...s, last_name: cognome, first_name: nome, attendanceStatus: 'present' }
