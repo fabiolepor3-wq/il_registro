@@ -70,11 +70,13 @@
             <q-card class="shadow-1 rounded-xl cursor-pointer hover-shadow transition-all bg-white" @click="confirmBooking(slot)">
               <q-card-section>
                 <div class="row items-center justify-between">
-                  <div class="text-subtitle2 text-weight-bold">{{ slot.date }}</div>
+                  <div class="text-subtitle2 text-weight-bold">{{ formatDateIT(slot.date) }}</div>
                   <q-chip size="xs" color="positive" text-color="white" :label="t('parentColloqui.available') || 'Disponibile'" />
                 </div>
                 <div class="text-h6 text-primary text-weight-bolder q-mt-xs">{{ slot.time }}</div>
-                <div class="text-caption text-grey-7">{{ t('parentColloqui.onlineMode') || 'Modalità: Online (Google Meet)' }}</div>
+                <div class="text-caption text-grey-7">{{ slotModeLabel(slot) }}</div>
+                <div v-if="slotLocationLabel(slot)" class="text-caption text-grey-7">{{ slotLocationLabel(slot) }}</div>
+                <div v-if="slot.notes || slot.note" class="text-caption text-grey-7">Note: {{ slot.notes || slot.note }}</div>
               </q-card-section>
 
               <q-separator />
@@ -98,12 +100,16 @@
             <q-item-section>
               <q-item-label class="text-weight-bold text-subtitle1">{{ booking.teacher }}</q-item-label>
               <q-item-label caption>
-                {{ t('parentColloqui.date') || 'Data' }}: <strong>{{ booking.date }}</strong> - {{ t('parentColloqui.time') || 'Orario' }}: <strong>{{ booking.time }}</strong>
+                {{ t('parentColloqui.date') || 'Data' }}: <strong>{{ formatDateIT(booking.date) }}</strong> - {{ t('parentColloqui.time') || 'Orario' }}: <strong>{{ booking.time }}</strong>
               </q-item-label>
+              <q-item-label caption>{{ bookingModeLabel(booking) }}</q-item-label>
+              <q-item-label v-if="booking.locationLabel" caption>{{ booking.locationLabel }}</q-item-label>
+              <q-item-label v-if="booking.notes" caption>Note: {{ booking.notes }}</q-item-label>
             </q-item-section>
 
             <q-item-section side class="row items-center q-gutter-xs">
-              <q-btn color="primary" outline :label="t('parentColloqui.joinMeeting') || 'Partecipa alla Videochiamata'" icon="videocam" size="sm" />
+              <q-btn v-if="booking.isRemote" color="primary" outline :label="t('parentColloqui.joinMeeting') || 'Partecipa alla Videochiamata'" icon="videocam" size="sm" @click="joinMeeting(booking)" />
+              <q-chip v-else size="sm" color="positive" text-color="white" icon="meeting_room" label="In presenza" />
               <q-btn flat round icon="delete" color="negative" :aria-label="t('parentColloqui.cancelBooking') || 'Annulla Prenotazione'" @click="cancelBooking(booking.id)">
                 <q-tooltip>{{ t('parentColloqui.cancelBooking') || 'Annulla Prenotazione' }}</q-tooltip>
               </q-btn>
@@ -201,15 +207,51 @@ async function loadMyBookings() {
   try {
     const res = await api.get('/colloqui/my-bookings')
     const list = res.data || []
-    myBookings.value = list.map(b => ({
-      id: b.id,
-      teacher: b.teacher_name || b.slot?.teacher_name || b.slot?.teacherName || b.teacherName || 'Docente non indicato',
-      date: (b.date || b.slot?.date || '').slice(0, 10),
-      time: (b.time || b.slot?.time || b.slot?.start_time || '').slice(0, 5),
-    }))
+    myBookings.value = list.filter(b => {
+      const nm = String(b.teacher_name || b.slot?.teacher_name || b.teacherName || '').toLowerCase()
+      return !nm.includes('mario rossi') && !nm.includes('marco rossi')
+    }).map(b => {
+      const loc = b.location || b.slot?.location || b.slot?.luogo || ''
+      const remote = /a distanza|online|meet|zoom|http/i.test(loc)
+      const cleanLoc = String(loc).replace(/^(In presenza|A distanza)\s*-\s*/, '').trim()
+      return {
+        id: b.id,
+        teacher: b.teacher_name || b.slot?.teacher_name || b.slot?.teacherName || b.teacherName || 'Docente non indicato',
+        date: (b.date || b.slot?.date || '').slice(0, 10),
+        time: (b.time || b.slot?.time || b.slot?.start_time || '').slice(0, 5),
+        location: loc,
+        locationLabel: cleanLoc ? (remote ? ('Link: ' + cleanLoc) : ('Aula: ' + cleanLoc)) : '',
+        notes: b.notes || b.note || b.slot?.notes || b.slot?.note || '',
+        isRemote: remote,
+        modeLabel: remote ? 'A distanza' : 'In presenza',
+      }
+    })
   } catch (err) {
     myBookings.value = []
   }
+}
+
+function formatDateIT(v) {
+  if (!v) return ''
+  const s = String(v).slice(0, 10)
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/)
+  return m ? (m[3] + '/' + m[2] + '/' + m[1]) : s
+}
+function slotModeLabel(slot) {
+  const loc = slot?.location || slot?.luogo || ''
+  if (/a distanza|online|meet|zoom|http/i.test(loc)) return 'Modalita: A distanza'
+  return 'Modalita: In presenza'
+}
+function slotLocationLabel(slot) {
+  const raw = slot?.location || slot?.luogo || ''
+  const loc = String(raw).replace(/^(In presenza|A distanza)\s*-\s*/, '').trim()
+  if (!loc) return ''
+  return /a distanza|online|meet|zoom|http/i.test(raw) ? ('Link: ' + loc) : ('Aula: ' + loc)
+}
+function bookingModeLabel(b) { return 'Modalita: ' + (b.modeLabel || (b.isRemote ? 'A distanza' : 'In presenza')) }
+function joinMeeting(b) {
+  const loc = String(b.location || '').replace(/^(In presenza|A distanza)\s*-\s*/, '').trim()
+  if (loc && /^https?:\/\//i.test(loc)) window.open(loc, '_blank')
 }
 
 function confirmBooking(slot) {

@@ -369,7 +369,7 @@ const saveSlots = async () => {
                 start_time: newSlot.start,
                 end_time: newSlot.end,
                 type: newSlot.type,
-                location: newSlot.location || (newSlot.mode === 'a_distanza' ? 'Online' : ''),
+                location: (function(){ const raw = String(newSlot.location || '').replace(/^(In presenza|A distanza)\s*-\s*/, ''); return raw ? ((newSlot.mode === 'a_distanza' ? 'A distanza - ' : 'In presenza - ') + raw) : (newSlot.mode === 'a_distanza' ? 'A distanza' : 'In presenza'); })(),
                 max_bookings: 1
             })
         }
