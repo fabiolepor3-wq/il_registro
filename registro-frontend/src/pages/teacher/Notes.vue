@@ -326,6 +326,7 @@ async function onClassChange() {
   try {
     const res = await api.get(`/users`, { params: { role: 'student', class_id: selectedClassId.value } })
     classStudents.value = res.data?.users || res.data || []
+    classStudents.value = [...classStudents.value].sort((a,b) => (a.last_name||'').localeCompare(b.last_name||'','it') || (a.first_name||'').localeCompare(b.first_name||'','it'))
   } catch {
     classStudents.value = []
   }
@@ -347,6 +348,7 @@ async function onDialogClassChange() {
   try {
     const res = await api.get(`/users`, { params: { role: 'student', class_id: form.class_id } })
     dialogStudents.value = res.data?.users || res.data || []
+    dialogStudents.value = [...dialogStudents.value].sort((a,b) => (a.last_name||'').localeCompare(b.last_name||'','it') || (a.first_name||'').localeCompare(b.first_name||'','it'))
     if (dialogStudents.value.length > 0) {
       form.student_id = dialogStudents.value[0].id
     }

@@ -190,10 +190,7 @@ async function loadAvailableSlots(teacherId) {
         teacher_id: s.teacher_id
       }))
     } else {
-      availableSlots.value = [
-        { id: 'slot-1', date: '2026-08-10', time: '15:30 - 15:45', teacher_id: teacherId },
-        { id: 'slot-2', date: '2026-08-10', time: '15:45 - 16:00', teacher_id: teacherId }
-      ]
+      availableSlots.value = []
     }
   } catch (err) {
     availableSlots.value = []

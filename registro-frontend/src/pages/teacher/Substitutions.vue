@@ -142,7 +142,7 @@
 
     <!-- Attendance Modal for Substitution -->
     <q-dialog v-model="attendanceDialog">
-      <q-card style="width: min(650px, 95vw); max-width: 95vw;" class="rounded-xl overflow-hidden">
+      <q-card style="width: min(650px, 95vw); max-width: 95vw; max-height: 90vh; display: flex; flex-direction: column;" class="rounded-xl overflow-hidden">
         <q-card-section class="bg-primary text-white row items-center justify-between q-py-md">
           <div>
             <div class="text-h6 text-weight-bold">Appello Sostituzione</div>
@@ -151,7 +151,7 @@
           <q-btn icon="close" flat round dense v-close-popup :aria-label="$t('common.close') || 'Chiudi'" />
         </q-card-section>
 
-        <q-card-section class="q-pa-md max-h-60vh overflow-y-auto">
+        <q-card-section class="q-pa-md" style="flex: 1 1 auto; overflow-y: auto; min-height: 0;">
           <div v-if="loadingStudents" class="text-center q-pa-md">
             <q-spinner-dots color="primary" size="30px" />
           </div>
