@@ -1140,6 +1140,9 @@ const isAssignedToCurrentTeacher = (s, user) => {
 }
 
 const availableSubjectOptions = computed(() => {
+  if (isSubstitutionMode.value || isCoTeachingSigning.value) {
+    return gradesStore.subjects || []
+  }
   if (isSubstitutionMode.value) {
     return [{ subject_name: 'Supplenza / Compresenza', subject_id: 'supplenza' }]
   }
@@ -1571,7 +1574,7 @@ const saveUnifiedRecord = async () => {
             }))
         }
 
-        const markResult = await executeWithOfflineQueue(
+        const markResult = isCoTeachingSigning.value ? null : await executeWithOfflineQueue(
             { url: '/attendance/mark-bulk', method: 'post', data: markBulkPayload },
             { title: `Presenze Classe - Ora ${selectedHour.value}` }
         )
@@ -1592,6 +1595,7 @@ const saveUnifiedRecord = async () => {
             }
             
             const ownHourLesson = dailyLessons.value.find(l => String(l.hour) === String(selectedHour.value) && l.teacher_id === currentTeacherId.value)
+            if (!effectiveSubjectId && currentHourLesson.value?.subject_id) effectiveSubjectId = currentHourLesson.value.subject_id
             let lessonId = ownHourLesson?.id
             if (ownHourLesson) {
                 await executeWithOfflineQueue(
