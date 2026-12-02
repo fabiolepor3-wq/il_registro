@@ -209,8 +209,8 @@ async function loadMyBookings() {
     myBookings.value = list.map(b => ({
       id: b.id,
       teacher: b.teacher_name || 'Docente non indicato',
-      date: b.date || '2026-08-10',
-      time: b.time || '15:30'
+      date: b.date || b.slot?.date || (b.booked_at ? String(b.booked_at).slice(0, 10) : ''),
+      time: b.time || b.slot?.start_time || b.slot?.time || ''
     }))
   } catch (err) {
     myBookings.value = []

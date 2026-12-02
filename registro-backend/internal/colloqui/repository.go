@@ -274,6 +274,9 @@ func (r *PostgresRepository) GetBookingByID(ctx context.Context, id string) (*Co
 	slot, err := r.GetSlotByID(ctx, b.SlotID)
 	if err == nil {
 		b.Slot = slot
+			if b.TeacherName == "" && slot != nil {
+				b.TeacherName = slot.TeacherName
+			}
 	}
 	return b, nil
 }

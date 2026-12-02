@@ -98,7 +98,7 @@
               Ora {{ sub.hour || sub.hour_index || 1 }} — Classe {{ displayClass(sub) }}
             </q-item-label>
             <q-item-label caption class="text-slate-600">
-              Data: <strong>{{ formatDate(sub.date) }}</strong> · Docente Assente: <strong>{{ sub.absent_teacher_name || 'Docente non indicato' }}</strong>
+              Data: <strong>{{ formatDate(sub.date) }}</strong> · Docente Assente: <strong>{{ displayTeacher(sub) }}</strong>
             </q-item-label>
             <q-item-label caption class="text-slate-500" v-if="sub.subject_name">
               Materia: {{ sub.subject_name }}
@@ -207,12 +207,29 @@ const $q = useQuasar()
 const { t } = useI18n()
 const substitutionsStore = useSubstitutionsStore()
 const classNames = ref({})
+const teacherNames = ref({})
 const isUuid = v => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || ''))
 function displayClass(sub) {
   if (!sub) return ''
   if (sub.class_name && !isUuid(sub.class_name)) return sub.class_name
   if (classNames.value[sub.class_id]) return classNames.value[sub.class_id]
   return 'Classe non indicata'
+}
+function displayTeacher(sub) {
+  if (!sub) return 'Docente non indicato'
+  if (sub.absent_teacher_name && !isUuid(sub.absent_teacher_name)) return sub.absent_teacher_name
+  if (teacherNames.value[sub.absent_teacher_id]) return teacherNames.value[sub.absent_teacher_id]
+  if (sub.absent_teacher_id && !isUuid(sub.absent_teacher_id)) return sub.absent_teacher_id
+  return 'Docente non indicato'
+}
+async function loadTeacherNames() {
+  try {
+    const res = await api.get('/users', { params: { role: 'teacher' } })
+    const list = res.data?.users || res.data || []
+    const map = {}
+    list.forEach(u => { if (u.id) map[u.id] = ((u.last_name ? u.last_name + ' ' : '') + (u.first_name || '')).trim() || u.name || u.email || u.id })
+    teacherNames.value = map
+  } catch (e) { /* resta 'Docente non indicato' */ }
 }
 async function loadClassNames() {
   try {
