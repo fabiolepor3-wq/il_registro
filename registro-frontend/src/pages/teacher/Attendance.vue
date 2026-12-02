@@ -1557,7 +1557,7 @@ const saveUnifiedRecord = async () => {
         const classId = typeof selectedClass.value === 'object' ? selectedClass.value?.id : selectedClass.value
 
         // Effective subject ID: only pass a valid UUID, never empty string
-        const effectiveSubjectId = (!isSubstitutionMode.value && lessonSubjectId.value) ? lessonSubjectId.value : ''
+        let effectiveSubjectId = (!isSubstitutionMode.value && lessonSubjectId.value) ? lessonSubjectId.value : ''
 
         // 1. Save Attendance Record (resilient with Offline Outbox)
         const markBulkPayload = {
@@ -1715,7 +1715,7 @@ const saveMultiHour = async (hoursCount) => {
         saving.value = true
         try {
             const classId = typeof selectedClass.value === 'object' ? selectedClass.value?.id : selectedClass.value
-            const effectiveSubjectId = (!isSubstitutionMode.value && lessonSubjectId.value) ? lessonSubjectId.value : ''
+            let effectiveSubjectId = (!isSubstitutionMode.value && lessonSubjectId.value) ? lessonSubjectId.value : ''
 
             for (let h = startH; h <= endH; h++) {
                 // 1. Mark Bulk Attendance for hour h
