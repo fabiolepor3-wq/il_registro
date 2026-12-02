@@ -257,6 +257,8 @@
                             <q-select
                                 v-model="selectedSubjectToAdd"
                                 :options="availableSubjects"
+                                option-label="label"
+                                option-value="value"
                                 label="Seleziona Materia"
                                 outlined
                                 emit-value
@@ -887,10 +889,12 @@ const openManageSubjects = async (user) => {
         currentTeacherId.value = teacher.id
         
         await loadTeacherSubjects()
-        if (availableSubjects.value.length === 0) {
+        if (true) { // ricarica sempre, altrimenti un primo fallimento lascia il dropdown vuoto
             const targetSchoolId = user.school_id || authStore.user.school_id;
             const sRes = await adminService.getSubjects(targetSchoolId)
-            availableSubjects.value = (sRes.data || []).map(s => ({ label: s.name, value: s.id }))
+            const raw = sRes?.data?.data ?? sRes?.data?.subjects ?? sRes?.data ?? []
+            const list = Array.isArray(raw) ? raw : []
+            availableSubjects.value = list.map(s => ({ label: s.name, value: s.id }))
         }
 
     } catch(e) {
