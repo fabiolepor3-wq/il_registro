@@ -167,7 +167,7 @@
               </q-item-section>
 
               <q-item-section>
-                <q-item-label class="text-weight-bold">{{ s.first_name || s.name }} {{ s.last_name }}</q-item-label>
+                <q-item-label class="text-weight-bold">{{ s.last_name }} {{ s.first_name || s.name }}</q-item-label>
               </q-item-section>
 
               <q-item-section side>
@@ -213,7 +213,7 @@ function displayClass(sub) {
   if (!sub) return ''
   if (sub.class_name && !isUuid(sub.class_name)) return sub.class_name
   if (classNames.value[sub.class_id]) return classNames.value[sub.class_id]
-  return 'Classe non indicata'
+  return 'non indicata'
 }
 function displayTeacher(sub) {
   if (!sub) return 'Docente non indicato'
@@ -296,6 +296,8 @@ const statusColor = (s) => ({
 }[s] || 'primary')
 
 onMounted(() => {
+  loadClassNames()
+  loadTeacherNames()
   loadSubstitutions()
 })
 
@@ -328,7 +330,7 @@ async function openAttendanceModal(sub) {
     students.value = list.map(s => ({
       ...s,
       attendanceStatus: 'present'
-    }))
+    })).sort((a, b) => String(a.last_name || '').localeCompare(String(b.last_name || ''), 'it') || String(a.first_name || '').localeCompare(String(b.first_name || ''), 'it'))
   } catch {
     students.value = []
   } finally {
