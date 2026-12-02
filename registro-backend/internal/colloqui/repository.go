@@ -247,19 +247,21 @@ func (r *PostgresRepository) GetBookingByID(ctx context.Context, id string) (*Co
 	query := `
 		SELECT b.id, b.slot_id, b.parent_id, b.student_id, b.status, COALESCE(b.notes, ''), b.booked_at,
 		       COALESCE(pu.first_name || ' ' || pu.last_name, '') AS parent_name,
-		       COALESCE(su.first_name || ' ' || su.last_name, '') AS student_name
+		       COALESCE(su.first_name || ' ' || su.last_name, '') AS student_name,
+		       COALESCE(tu.first_name || ' ' || tu.last_name, '') AS teacher_name
 		FROM colloquio_bookings b
 		LEFT JOIN parents p ON b.parent_id = p.id
 		LEFT JOIN users pu ON p.user_id = pu.id OR b.parent_id = pu.id
 		LEFT JOIN students s ON b.student_id = s.id
 		LEFT JOIN users su ON s.user_id = su.id OR b.student_id = su.id
+		LEFT JOIN users tu ON sl.teacher_id = tu.id
 		WHERE b.id = $1::uuid
 	`
 	b := &ColloquioBooking{}
 	var parentID, studentID sql.NullString
 	err := r.db.QueryRowContext(ctx, query, id).Scan(
 		&b.ID, &b.SlotID, &parentID, &studentID, &b.Status, &b.Notes, &b.BookedAt,
-		&b.ParentName, &b.StudentName,
+		&b.ParentName, &b.StudentName, &b.TeacherName,
 	)
 	if err != nil {
 		return nil, err
