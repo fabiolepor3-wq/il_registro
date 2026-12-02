@@ -1392,7 +1392,7 @@ const fetchData = async () => {
         const classId = typeof selectedClass.value === 'object' ? selectedClass.value.id : selectedClass.value
         // 1. Fetch Students
         const usersRes = await api.get('/users', { params: { class_id: classId, role: 'student', page_size: 500 } })
-        const studentList = usersRes.data.users || usersRes.data || []
+        const studentList = [...(usersRes.data.users || usersRes.data || [])].sort((a,b) => (a.last_name||'').localeCompare(b.last_name||'') || (a.first_name||'').localeCompare(b.first_name||''))
 
         // 2. Fetch ALL attendance for this class today (all hours for timeline)
         let attendanceAll = []
