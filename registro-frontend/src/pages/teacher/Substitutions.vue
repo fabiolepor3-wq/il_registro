@@ -327,10 +327,16 @@ async function openAttendanceModal(sub) {
     const classId = sub.class_id
     const res = await api.get('/users', { params: { role: 'student', class_id: classId } })
     const list = res.data?.users || res.data || []
-    students.value = list.map(s => ({
-      ...s,
-      attendanceStatus: 'present'
-    })).sort((a, b) => String(a.last_name || '').localeCompare(String(b.last_name || ''), 'it') || String(a.first_name || '').localeCompare(String(b.first_name || ''), 'it'))
+    students.value = list.map(s => {
+      let cognome = s.last_name || s.surname || s.cognome || ''
+      let nome = s.first_name || s.nome || ''
+      if (!cognome && s.name) {
+        const parts = String(s.name).trim().split(/\s+/)
+        cognome = parts.pop() || ''
+        nome = parts.join(' ')
+      }
+      return { ...s, last_name: cognome, first_name: nome, attendanceStatus: 'present' }
+    }).sort((a, b) => String(a.last_name || '').localeCompare(String(b.last_name || ''), 'it') || String(a.first_name || '').localeCompare(String(b.first_name || ''), 'it'))
   } catch {
     students.value = []
   } finally {
