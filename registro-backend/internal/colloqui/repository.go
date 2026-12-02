@@ -250,6 +250,7 @@ func (r *PostgresRepository) GetBookingByID(ctx context.Context, id string) (*Co
 		       COALESCE(su.first_name || ' ' || su.last_name, '') AS student_name,
 		       COALESCE(tu.first_name || ' ' || tu.last_name, '') AS teacher_name
 		FROM colloquio_bookings b
+		JOIN colloquio_slots sl ON b.slot_id = sl.id
 		LEFT JOIN parents p ON b.parent_id = p.id
 		LEFT JOIN users pu ON p.user_id = pu.id OR b.parent_id = pu.id
 		LEFT JOIN students s ON b.student_id = s.id
@@ -287,13 +288,15 @@ func (r *PostgresRepository) ListUserBookings(ctx context.Context, userID, schoo
 	query := `
 		SELECT b.id, b.slot_id, b.parent_id, b.student_id, b.status, COALESCE(b.notes, ''), b.booked_at,
 		       COALESCE(pu.first_name || ' ' || pu.last_name, '') AS parent_name,
-		       COALESCE(su.first_name || ' ' || su.last_name, '') AS student_name
+		       COALESCE(su.first_name || ' ' || su.last_name, '') AS student_name,
+		       COALESCE(tu.first_name || ' ' || tu.last_name, '') AS teacher_name
 		FROM colloquio_bookings b
 		JOIN colloquio_slots sl ON b.slot_id = sl.id
 		LEFT JOIN parents p ON b.parent_id = p.id
 		LEFT JOIN users pu ON p.user_id = pu.id OR b.parent_id = pu.id
 		LEFT JOIN students s ON b.student_id = s.id
 		LEFT JOIN users su ON s.user_id = su.id OR b.student_id = su.id
+		LEFT JOIN users tu ON sl.teacher_id = tu.id
 		WHERE (b.parent_id = $1::uuid OR p.user_id = $1::uuid OR b.student_id = $1::uuid OR s.user_id = $1::uuid)
 		  AND ($2 = '' OR sl.school_id = $2::uuid)
 		ORDER BY b.booked_at DESC
@@ -310,7 +313,7 @@ func (r *PostgresRepository) ListUserBookings(ctx context.Context, userID, schoo
 		var parentID, studentID sql.NullString
 		if err := rows.Scan(
 			&b.ID, &b.SlotID, &parentID, &studentID, &b.Status, &b.Notes, &b.BookedAt,
-			&b.ParentName, &b.StudentName,
+			&b.ParentName, &b.StudentName, &b.TeacherName,
 		); err != nil {
 			return nil, err
 		}
