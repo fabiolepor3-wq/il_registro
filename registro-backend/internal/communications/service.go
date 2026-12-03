@@ -27,7 +27,7 @@ func NewService(repo Repository, userRepo users.Repository) *Service {
 }
 
 func (s *Service) SendMessage(ctx context.Context, actorRole, schoolID, senderID string, req CreateMessageRequest) (*Message, error) {
-	if actorRole != "admin" && actorRole != "superadmin" && actorRole != "teacher" && actorRole != "coordinator" && actorRole != "coordinatore_classe" && actorRole != "secretary" && actorRole != "principal" && actorRole != "vice_principal" && actorRole != "collaboratore_ds" {
+	if actorRole != "admin" && actorRole != "superadmin" && actorRole != "teacher" && actorRole != "coordinator" && actorRole != "coordinatore_classe" && actorRole != "secretary" && actorRole != "segreteria" && actorRole != "dsga" && actorRole != "assistente" && actorRole != "assistente_amministrativo" && actorRole != "administrative_assistant" && actorRole != "ata" && actorRole != "collaboratore_scolastico" && actorRole != "principal" && actorRole != "vice_principal" && actorRole != "collaboratore_ds" {
 		return nil, errors.New("unauthorized: non hai i permessi per inviare comunicazioni")
 	}
 	if req.Subject == "" || req.Body == "" {
@@ -47,7 +47,7 @@ func (s *Service) SendMessage(ctx context.Context, actorRole, schoolID, senderID
 		return nil, errors.New("cannot set RequiresSignature on a board message")
 	}
 
-	if req.AttachmentURL != nil && *req.AttachmentURL != "" {
+	if req.AttachmentURL != nil && *req.AttachmentURL != "" && !strings.HasPrefix(strings.TrimSpace(*req.AttachmentURL), "/") {
 		urlStr := strings.TrimSpace(*req.AttachmentURL)
 		// Fix SSRF: blocca URL non-HTTPS e indirizzi interni/privati.
 		// La blocklist copre ora anche IPv6 loopback, 0.0.0.0 e la subnet 172.16.0.0/12 (Docker).
