@@ -56,7 +56,31 @@ func (s *Service) SendMessage(ctx context.Context, actorRole, schoolID, senderID
 	if actorRole != "admin" && actorRole != "superadmin" && actorRole != "teacher" && actorRole != "coordinator" && actorRole != "coordinatore_classe" && actorRole != "secretary" && actorRole != "segreteria" && actorRole != "dsga" && actorRole != "assistente" && actorRole != "assistente_amministrativo" && actorRole != "administrative_assistant" && actorRole != "ata" && actorRole != "collaboratore_scolastico" && actorRole != "principal" && actorRole != "vice_principal" && actorRole != "collaboratore_ds" {
 		return nil, errors.New("unauthorized: non hai i permessi per inviare comunicazioni")
 	}
-	if req.Subject == "" || req.Body == "" {
+	if req.Subject == "" { req.Subject = req.Title }
+	if req.Body == "" { req.Body = req.Content }
+	// espandi ruoli -> ID destinatari
+	if len(req.Recipients) == 0 && (req.RecipientRoles.Teachers || req.RecipientRoles.Parents || req.RecipientRoles.Students || req.RecipientRoles.Staff) {
+		sid := schoolID
+		if req.SchoolID != nil && *req.SchoolID != "" { sid = *req.SchoolID }
+		seen := map[string]bool{}
+		add := func(list []users.User) { for _, u := range list { if !seen[u.ID] { seen[u.ID] = true; req.Recipients = append(req.Recipients, u.ID) } } }
+		fetch := func(role, classID string) {
+			f := users.UserFilter{Role: role, SchoolID: &sid, ClassID: classID, Page: 1, PageSize: 10000}
+			if list, _, err := s.userRepo.List(ctx, f); err == nil { add(list) }
+		}
+		if req.RecipientRoles.Teachers { fetch("teacher", "") }
+		if req.RecipientRoles.Staff { for _, r := range []string{"secretary","segreteria","dsga","assistente","assistente_amministrativo","administrative_assistant","ata","collaboratore_scolastico"} { fetch(r, "") } }
+		if len(req.SpecificClasses) > 0 {
+			for _, cid := range req.SpecificClasses {
+				if req.RecipientRoles.Students { fetch("student", cid) }
+				if req.RecipientRoles.Parents { fetch("parent", ""); fetch("genitore", "") }
+			}
+		} else {
+			if req.RecipientRoles.Students { fetch("student", "") }
+			if req.RecipientRoles.Parents { fetch("parent", ""); fetch("genitore", "") }
+		}
+	}
+if req.Subject == "" || req.Body == "" {
 		return nil, errors.New("subject and body are required")
 	}
 	if len(req.Subject) > 200 {
