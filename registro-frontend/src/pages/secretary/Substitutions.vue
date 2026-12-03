@@ -348,7 +348,7 @@
     </q-dialog>
 
     <!-- Assign Substitute Dialog -->
-    <q-dialog v-model="showAssignDialog" persistent>
+    <q-dialog v-model="showAssignDialog" persistent class="assign-dialog">
       <q-card style="width: min(550px, 95vw); max-width: 95vw;" class="rounded-xl overflow-hidden shadow-24 bg-white">
         <q-card-section class="bg-primary text-white q-pa-lg row items-center justify-between">
           <div>
@@ -784,4 +784,7 @@ function statusColor(s) {
 .text-xs {
   font-size: 0.75rem;
 }
+.assign-dialog .q-card { max-height: 90vh !important; display: flex; flex-direction: column; overflow: hidden; }
+.assign-dialog .q-card__section { overflow-y: auto; flex: 1 1 auto; min-height: 0; }
+.assign-dialog .q-card__actions, .assign-dialog .q-card-actions { position: sticky; bottom: 0; background: #fff; flex: 0 0 auto; border-top: 1px solid #e5e7eb; }
 </style>
