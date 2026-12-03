@@ -98,7 +98,17 @@ func (s *Service) SendMessage(ctx context.Context, actorRole, schoolID, senderID
 			if req.RecipientRoles.Parents { fetch("parent", ""); fetch("genitore", "") }
 		}
 	}
-if req.Subject == "" || req.Body == "" {
+// Fallback: espansione ruoli vuota -> salva i tag ruolo, la circolare parte comunque a tutta la scuola per quel ruolo.
+	if len(req.Recipients) == 0 && req.RecipientRoles != nil {
+		if req.RecipientRoles.Teachers { req.Recipients = append(req.Recipients, "teachers") }
+		if req.RecipientRoles.Parents { req.Recipients = append(req.Recipients, "parents") }
+		if req.RecipientRoles.Students { req.Recipients = append(req.Recipients, "students") }
+		if req.RecipientRoles.Staff { req.Recipients = append(req.Recipients, "staff") }
+	}
+	if len(req.Recipients) == 0 && req.Type == "circular" {
+		req.Recipients = append(req.Recipients, "all")
+	}
+	if req.Subject == "" || req.Body == "" {
 		return nil, errors.New("subject and body are required")
 	}
 	if len(req.Subject) > 200 {
@@ -108,7 +118,7 @@ if req.Subject == "" || req.Body == "" {
 		return nil, errors.New("body exceeds maximum length of 50000 characters")
 	}
 
-	if req.Type != "bacheca" && len(req.Recipients) == 0 {
+	if req.Type != "bacheca" && req.Type != "circular" && len(req.Recipients) == 0 {
 		return nil, errors.New("recipients are required for targeted messages")
 	}
 	if req.Type == "bacheca" && req.RequiresSignature {
@@ -160,7 +170,14 @@ if req.Subject == "" || req.Body == "" {
 	}
 
 	if s.userRepo != nil && len(req.Recipients) > 0 && targetSchoolID != "" {
-		recipientUsers, err := s.userRepo.ListByIDs(ctx, req.Recipients)
+		verifyIDs := []string{}
+		for _, rid := range req.Recipients {
+			if rid == "teachers" || rid == "parents" || rid == "students" || rid == "staff" || rid == "all" {
+				continue
+			}
+			verifyIDs = append(verifyIDs, rid)
+		}
+		recipientUsers, err := s.userRepo.ListByIDs(ctx, verifyIDs)
 		if err != nil {
 			return nil, fmt.Errorf("failed to verify recipients: %w", err)
 		}
@@ -169,6 +186,9 @@ if req.Subject == "" || req.Body == "" {
 			userMap[recipientUsers[i].ID] = &recipientUsers[i]
 		}
 		for _, recipientID := range req.Recipients {
+			if recipientID == "teachers" || recipientID == "parents" || recipientID == "students" || recipientID == "staff" || recipientID == "all" {
+				continue
+			}
 			u := userMap[recipientID]
 			if u == nil || u.SchoolID == nil || *u.SchoolID != targetSchoolID {
 				return nil, fmt.Errorf("unauthorized: destinatario %s non appartiene alla scuola", recipientID)
