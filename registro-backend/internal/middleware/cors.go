@@ -18,6 +18,8 @@ func buildOriginsMap() map[string]bool {
 			"http://localhost:3000",
 			"http://localhost:8080",
 			"http://localhost:9000",
+			"https://il-registro-1.onrender.com",
+			"https://registro-backend-fdu2.onrender.com",
 		}
 
 	}
