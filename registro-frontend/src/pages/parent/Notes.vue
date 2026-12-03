@@ -46,7 +46,7 @@
                   <q-chip dense color="info" text-color="white" icon="visibility">
                     Letta
                   </q-chip>
-                  <div class="text-caption text-grey">Docente: {{ note.teacher_name }}</div>
+                  <div class="text-caption text-grey">Docente: {{ note.student_name || note.student_full_name || (note.student_first_name + ' ' + note.student_last_name) || note.studentName || note.author_name }}</div>
                 </div>
                 <div class="text-caption text-grey">{{ formatDate(note.date) }}</div>
               </div>

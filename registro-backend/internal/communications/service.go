@@ -239,7 +239,7 @@ func (s *Service) DeleteMessage(ctx context.Context, actorID, actorRole, schoolI
 	if err != nil {
 		return err
 	}
-	if msg.SenderID != actorID && actorRole != "admin" && actorRole != "superadmin" {
+	if msg.SenderID != actorID && msg.TeacherID != actorID && actorRole != "admin" && actorRole != "superadmin" {
 		return errors.New("unauthorized: cannot delete message of another user")
 	}
 	if actorRole != "superadmin" {
@@ -343,7 +343,7 @@ func (s *Service) UpdateMessage(ctx context.Context, actorID, actorRole, schoolI
 	if err != nil {
 		return err
 	}
-	if msg.SenderID != actorID && actorRole != "admin" && actorRole != "superadmin" {
+	if msg.SenderID != actorID && msg.TeacherID != actorID && actorRole != "admin" && actorRole != "superadmin" {
 		return errors.New("unauthorized: cannot edit message of another user")
 	}
 	if actorRole != "superadmin" {
