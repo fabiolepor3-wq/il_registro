@@ -38,6 +38,12 @@ func NewRepository(db *sql.DB) *PostgresRepository {
 }
 
 func (r *PostgresRepository) Create(ctx context.Context, msg *Message) error {
+	if msg.ID == "" {
+		msg.ID = uuid.NewString()
+	}
+	if msg.CreatedAt.IsZero() {
+		msg.CreatedAt = time.Now()
+	}
 	msg.ID = uuid.New().String()
 	msg.CreatedAt = time.Now()
 

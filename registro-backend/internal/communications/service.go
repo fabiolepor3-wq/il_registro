@@ -200,7 +200,10 @@ if req.Subject == "" || req.Body == "" {
 	if err := s.repo.Create(ctx, msg); err != nil {
 		return nil, err
 	}
-	return msg, nil
+		if fresh, ferr := s.repo.Get(ctx, msg.ID); ferr == nil && fresh != nil {
+		return fresh, nil
+	}
+return msg, nil
 }
 
 func (s *Service) ListMessages(ctx context.Context, userID, schoolID string) ([]*Message, error) {
