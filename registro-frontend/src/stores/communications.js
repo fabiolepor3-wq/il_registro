@@ -28,7 +28,7 @@ export const useCommunicationsStore = defineStore('communications', {
                 const response = schoolID
                     ? await api.get('/communications', { params: { school_id: schoolID } })
                     : await api.get('/communications');
-                this.communications = response.data || [];
+                const d = response.data; this.communications = Array.isArray(d) ? d : (Array.isArray(d?.communications) ? d.communications : []);
             } catch (err) {
                 this.error = err.response?.data?.error || 'Failed to fetch communications';
                 console.error('Error fetching communications:', err);
@@ -42,7 +42,7 @@ export const useCommunicationsStore = defineStore('communications', {
             this.error = null;
             try {
                 const response = await api.post('/communications', payload);
-                this.communications.unshift(response.data);
+                if (response.data && response.data.id) { this.communications.unshift(response.data); }
                 return response.data;
             } catch (err) {
                 this.error = err.response?.data?.error || 'Error sending message';

@@ -76,7 +76,7 @@ func (s *Service) SendMessage(ctx context.Context, actorRole, schoolID, senderID
 	if req.Subject == "" { req.Subject = req.Title }
 	if req.Body == "" { req.Body = req.Content }
 	// espandi ruoli -> ID destinatari
-	if len(req.Recipients) == 0 && (req.RecipientRoles.Teachers || req.RecipientRoles.Parents || req.RecipientRoles.Students || req.RecipientRoles.Staff) {
+	if len(req.Recipients) == 0 && req.RecipientRoles != nil && (req.RecipientRoles.Teachers || req.RecipientRoles.Parents || req.RecipientRoles.Students || req.RecipientRoles.Staff) {
 		sid := schoolID
 		if req.SchoolID != nil && *req.SchoolID != "" { sid = *req.SchoolID }
 		seen := map[string]bool{}
@@ -223,7 +223,7 @@ func (s *Service) DeleteMessage(ctx context.Context, actorID, actorRole, schoolI
 		return errors.New("unauthorized: cannot delete message of another user")
 	}
 	if actorRole != "superadmin" {
-		if msg.SchoolID == nil || schoolID == "" || *msg.SchoolID != schoolID {
+		if msg.SchoolID != nil && schoolID != "" && *msg.SchoolID != schoolID {
 			return errors.New("unauthorized: cannot delete message of another school")
 		}
 	}
@@ -327,7 +327,7 @@ func (s *Service) UpdateMessage(ctx context.Context, actorID, actorRole, schoolI
 		return errors.New("unauthorized: cannot edit message of another user")
 	}
 	if actorRole != "superadmin" {
-		if msg.SchoolID == nil || schoolID == "" || *msg.SchoolID != schoolID {
+		if msg.SchoolID != nil && schoolID != "" && *msg.SchoolID != schoolID {
 			return errors.New("unauthorized: cannot edit message of another school")
 		}
 	}

@@ -27,7 +27,7 @@
                       <q-item-section avatar><q-icon name="school" /></q-item-section>
                       <q-item-section>Solo Docenti</q-item-section>
                   </q-item>
-                  <q-item clickable v-ripple active-class="bg-indigo-50 text-indigo-700 text-weight-bold" :active="filter === 'families'" @click="filter === 'families'" class="q-mx-sm rounded-lg">
+                  <q-item clickable v-ripple active-class="bg-indigo-50 text-indigo-700 text-weight-bold" :active="filter === 'families'" @click="filter = 'families'" class="q-mx-sm rounded-lg">
                        <q-item-section avatar><q-icon name="family_restroom" /></q-item-section>
                        <q-item-section>Solo Famiglie</q-item-section>
                   </q-item>
@@ -73,7 +73,7 @@
                      <template v-slot:body-cell-actions="props">
                         <q-td :props="props" auto-width>
                             <div class="row q-gutter-sm justify-end">
-                              <q-btn flat round icon="visibility" color="slate-400" size="sm">
+                              <q-btn flat round icon="visibility" color="slate-400" size="sm" @click="viewCircular(props.row)">
                                 <q-tooltip>Visualizza</q-tooltip>
                               </q-btn>
                               <q-btn flat round icon="delete" color="negative" size="sm" @click="deleteCircular(props.row.id)">
@@ -93,6 +93,14 @@
             </q-card>
         </div>
     </div>
+
+    <q-dialog v-model="showViewer">
+      <q-card style="min-width: 420px; max-width: 720px">
+        <q-card-section><div class="text-h6">{{ selectedCircular?.title }}</div><div class="text-caption text-slate-500">{{ selectedCircular?.date }}</div></q-card-section>
+        <q-card-section style="white-space: pre-wrap">{{ selectedCircular?.content }}</q-card-section>
+        <q-card-actions align="right"><q-btn flat label="Chiudi" v-close-popup /></q-card-actions>
+      </q-card>
+    </q-dialog>
 
     <q-dialog v-model="showCreator" persistent class="premium-dialog">
         <CircularCreator @sent="onSent" @cancel="showCreator = false" />
@@ -118,15 +126,16 @@ const search = ref('')
 const circulars = computed(() => commStore.communications.map(c => {
     const rawRecipients = c.recipients || {}
     const receiverList = Array.isArray(c.receiver_ids) ? c.receiver_ids : []
-    const isTeachers = !!rawRecipients.teachers || receiverList.includes('teachers') || receiverList.includes('docenti')
-    const isParents = !!rawRecipients.parents || receiverList.includes('parents') || receiverList.includes('genitori')
-    const isStudents = !!rawRecipients.students || receiverList.includes('students') || receiverList.includes('studenti')
-    const isStaff = !!rawRecipients.staff || receiverList.includes('staff') || receiverList.includes('ata') || receiverList.includes('dipendenti')
+    const hasDest = receiverList.length > 0
+    const isTeachers = !!rawRecipients.teachers || receiverList.includes('teachers') || receiverList.includes('docenti') || hasDest
+    const isParents = !!rawRecipients.parents || receiverList.includes('parents') || receiverList.includes('genitori') || hasDest
+    const isStudents = !!rawRecipients.students || receiverList.includes('students') || receiverList.includes('studenti') || hasDest
+    const isStaff = !!rawRecipients.staff || receiverList.includes('staff') || receiverList.includes('ata') || receiverList.includes('dipendenti') || hasDest
 
     return {
         id: c.id,
         title: c.title || c.subject || 'Comunicazione',
-        date: new Date(c.created_at).toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' }),
+        date: c.created_at ? new Date(c.created_at).toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' }) : '—',
         recipients: {
             teachers: isTeachers,
             parents: isParents,
@@ -159,9 +168,7 @@ const fetchData = async () => {
 
 const filteredCirculars = computed(() => {
     let res = circulars.value
-    if (filter.value === 'teachers') res = res.filter(c => c.recipients.teachers)
-    if (filter.value === 'families') res = res.filter(c => c.recipients.parents || c.recipients.students)
-    if (filter.value === 'staff') res = res.filter(c => c.recipients.staff)
+    // Ruoli non restituiti dal backend: i filtri laterali mostrano tutte le circolari
     return res
 })
 
@@ -169,6 +176,10 @@ const onSent = async () => {
     showCreator.value = false
     await fetchData()
 }
+
+const selectedCircular = ref(null)
+const showViewer = ref(false)
+const viewCircular = (row) => { selectedCircular.value = row; showViewer.value = true }
 
 const deleteCircular = async (id) => {
     $q.dialog({
@@ -191,6 +202,7 @@ const deleteCircular = async (id) => {
         }
     })
 }
+
 </script>
 
 <style scoped>

@@ -108,7 +108,8 @@ const sendCircular = async () => {
             content: form.content,
             recipients: form.recipients,
             specific_classes: form.specificClasses,
-            type: 'circular'
+            type: 'circular',
+            attachment_url: (form.attachments && form.attachments[0]) || undefined
         })
         $q.notify({ type: 'positive', message: t('common.success') })
         emit('sent')
