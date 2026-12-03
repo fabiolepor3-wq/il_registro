@@ -53,7 +53,7 @@ func (r *PostgresRepository) GlobalSearch(ctx context.Context, actorRole, school
 			var id, role, name, email, cf string
 			if err := rows.Scan(&id, &role, &name, &email, &cf); err == nil {
 				// Students/parents cannot search or view parents/secretaries or fiscal codes
-				if (actorRole == "student" || actorRole == "parent") && (role == "admin" || role == "secretary" || role == "superadmin") {
+				if (actorRole == "student" || actorRole == "parent") && (role == "admin" || role == "secretary" || role == "segreteria" || role == "dsga" || role == "assistente" || role == "assistente_amministrativo" || role == "administrative_assistant" || role == "secretary" || role == "superadmin") {
 					continue
 				}
 				roleLabel := "Utente"

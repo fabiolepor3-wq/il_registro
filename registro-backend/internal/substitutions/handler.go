@@ -31,14 +31,14 @@ func (h *Handler) RegisterRoutes(r *gin.RouterGroup) {
 }
 
 func isStaffRole(role string, c *gin.Context) bool {
-	if role == "teacher" || role == "admin" || role == "superadmin" || role == "secretary" || role == "principal" || role == "vice_principal" {
+	if role == "teacher" || role == "admin" || role == "secretary" || role == "segreteria" || role == "dsga" || role == "assistente" || role == "assistente_amministrativo" || role == "administrative_assistant" || role == "superadmin" || role == "secretary" || role == "principal" || role == "vice_principal" {
 		return true
 	}
 	return c.GetBool("is_staff")
 }
 
 func isManagementRole(role string, c *gin.Context) bool {
-	if role == "admin" || role == "superadmin" || role == "secretary" || role == "principal" || role == "vice_principal" || role == "collaboratore_ds" || role == "dsga" {
+	if role == "admin" || role == "secretary" || role == "segreteria" || role == "dsga" || role == "assistente" || role == "assistente_amministrativo" || role == "administrative_assistant" || role == "superadmin" || role == "secretary" || role == "principal" || role == "vice_principal" || role == "collaboratore_ds" || role == "dsga" {
 		return true
 	}
 	return c.GetBool("is_staff")

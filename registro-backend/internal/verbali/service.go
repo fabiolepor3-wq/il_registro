@@ -208,7 +208,7 @@ func (s *Service) GetVerbale(ctx context.Context, verbaleID, userID, role string
 		isSec := (v.SecretaryID != nil && *v.SecretaryID == userID)
 		isPres := (v.PresidentID != nil && *v.PresidentID == userID)
 		isCoord := (coordinatorID != "" && coordinatorID == userID)
-		isAdmin := (role == "admin" || role == "superadmin")
+		isAdmin := (role == "admin" || role == "secretary" || role == "segreteria" || role == "dsga" || role == "assistente" || role == "assistente_amministrativo" || role == "administrative_assistant" || role == "superadmin")
 		v.CanEdit = (isSec || isPres || isCoord || isAdmin)
 	}
 
@@ -232,7 +232,7 @@ func (s *Service) ListVerbali(ctx context.Context, meetingID, userID, role strin
 			isSec := (v.SecretaryID != nil && *v.SecretaryID == userID)
 			isPres := (v.PresidentID != nil && *v.PresidentID == userID)
 			isCoord := (coordinatorID != "" && coordinatorID == userID)
-			isAdmin := (role == "admin" || role == "superadmin")
+			isAdmin := (role == "admin" || role == "secretary" || role == "segreteria" || role == "dsga" || role == "assistente" || role == "assistente_amministrativo" || role == "administrative_assistant" || role == "superadmin")
 			v.CanEdit = (isSec || isPres || isCoord || isAdmin)
 		}
 	}
@@ -256,7 +256,7 @@ func (s *Service) ListAllVerbali(ctx context.Context, schoolID, classID, userID,
 			isSec := (v.SecretaryID != nil && *v.SecretaryID == userID)
 			isPres := (v.PresidentID != nil && *v.PresidentID == userID)
 			isCoord := (coordinatorID != "" && coordinatorID == userID)
-			isAdmin := (role == "admin" || role == "superadmin")
+			isAdmin := (role == "admin" || role == "secretary" || role == "segreteria" || role == "dsga" || role == "assistente" || role == "assistente_amministrativo" || role == "administrative_assistant" || role == "superadmin")
 			v.CanEdit = (isSec || isPres || isCoord || isAdmin)
 		}
 	}

@@ -644,7 +644,7 @@ func (h *Handler) GetMyTrend(c *gin.Context) {
 	}
 
 	targetStudentID := actorID
-	if (role == "admin" || role == "superadmin" || role == "secretary" || role == "principal" || role == "vice_principal" || role == "teacher" || role == "parent") && c.Query("student_id") != "" {
+	if (role == "admin" || role == "secretary" || role == "segreteria" || role == "dsga" || role == "assistente" || role == "assistente_amministrativo" || role == "administrative_assistant" || role == "superadmin" || role == "secretary" || role == "principal" || role == "vice_principal" || role == "teacher" || role == "parent") && c.Query("student_id") != "" {
 		targetStudentID = c.Query("student_id")
 	}
 
@@ -691,7 +691,7 @@ func (h *Handler) GetSemesterReport(c *gin.Context) {
 	}
 
 	targetStudentID := actorID
-	if (role == "admin" || role == "superadmin" || role == "secretary" || role == "principal" || role == "vice_principal" || role == "teacher" || role == "parent") && c.Query("student_id") != "" {
+	if (role == "admin" || role == "secretary" || role == "segreteria" || role == "dsga" || role == "assistente" || role == "assistente_amministrativo" || role == "administrative_assistant" || role == "superadmin" || role == "secretary" || role == "principal" || role == "vice_principal" || role == "teacher" || role == "parent") && c.Query("student_id") != "" {
 		targetStudentID = c.Query("student_id")
 	}
 
@@ -775,7 +775,7 @@ func (h *Handler) DownloadSemesterReportPDF(c *gin.Context) {
 	}
 
 	targetStudentID := actorID
-	if (role == "admin" || role == "superadmin" || role == "secretary" || role == "principal" || role == "vice_principal" || role == "teacher" || role == "parent") && c.Query("student_id") != "" {
+	if (role == "admin" || role == "secretary" || role == "segreteria" || role == "dsga" || role == "assistente" || role == "assistente_amministrativo" || role == "administrative_assistant" || role == "superadmin" || role == "secretary" || role == "principal" || role == "vice_principal" || role == "teacher" || role == "parent") && c.Query("student_id") != "" {
 		targetStudentID = c.Query("student_id")
 	}
 

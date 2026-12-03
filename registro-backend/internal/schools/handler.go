@@ -109,7 +109,7 @@ func (h *Handler) Update(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "school ID is required"})
 		return
 	}
-	if role == "admin" && schoolID != "" && schoolID != id {
+	if role == "admin" || role == "secretary" || role == "segreteria" || role == "dsga" || role == "assistente" || role == "assistente_amministrativo" || role == "administrative_assistant" && schoolID != "" && schoolID != id {
 		c.JSON(http.StatusForbidden, gin.H{"error": "forbidden: cannot update other schools"})
 		return
 	}

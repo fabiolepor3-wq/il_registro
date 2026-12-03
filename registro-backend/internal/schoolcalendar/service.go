@@ -39,7 +39,7 @@ func NewService(repo Repository) Service {
 }
 
 func isSecretary(role string) bool {
-	return role == "secretary" || role == "admin" || role == "superadmin"
+	return role == "secretary" || role == "admin" || role == "secretary" || role == "segreteria" || role == "dsga" || role == "assistente" || role == "assistente_amministrativo" || role == "administrative_assistant" || role == "superadmin"
 }
 
 func (s *service) SetSchoolYear(ctx context.Context, actorID, actorRole, schoolID string, req SetYearRequest) (*SchoolYearResponse, error) {

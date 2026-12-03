@@ -67,7 +67,7 @@ func (h *Handler) GetStats(c *gin.Context) {
 
 func isPctoStaff(role string) bool {
 	return role == "teacher" || role == "coordinator" || role == "coordinatore_classe" ||
-		role == "referente_progetto" || role == "admin" || role == "superadmin" ||
+		role == "referente_progetto" || role == "admin" || role == "secretary" || role == "segreteria" || role == "dsga" || role == "assistente" || role == "assistente_amministrativo" || role == "administrative_assistant" || role == "superadmin" ||
 		role == "secretary" || role == "principal" || role == "vice_principal" ||
 		role == "collaboratore_ds"
 }

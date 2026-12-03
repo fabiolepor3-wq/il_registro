@@ -871,7 +871,7 @@ func (s *service) checkGuardianOrStaff(ctx context.Context, actorID, studentID s
 	u, err := s.userRepo.GetByID(ctx, actorID)
 	if err == nil && u != nil {
 		role := u.Role
-		if role == "admin" || role == "superadmin" || role == "secretary" || role == "principal" || role == "vice_principal" {
+		if role == "admin" || role == "secretary" || role == "segreteria" || role == "dsga" || role == "assistente" || role == "assistente_amministrativo" || role == "administrative_assistant" || role == "superadmin" || role == "secretary" || role == "principal" || role == "vice_principal" {
 			if role == "superadmin" {
 				return true, nil
 			}

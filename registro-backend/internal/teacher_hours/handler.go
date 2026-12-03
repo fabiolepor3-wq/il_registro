@@ -44,7 +44,7 @@ func (h *Handler) GetDashboard(c *gin.Context) {
 		role = c.GetString("user_role")
 	}
 	if tID := c.Query("teacher_id"); tID != "" {
-		if role == "admin" || role == "superadmin" || role == "principal" || role == "dsga" {
+		if role == "admin" || role == "secretary" || role == "segreteria" || role == "dsga" || role == "assistente" || role == "assistente_amministrativo" || role == "administrative_assistant" || role == "superadmin" || role == "principal" || role == "dsga" {
 			teacherID = tID
 		}
 	}

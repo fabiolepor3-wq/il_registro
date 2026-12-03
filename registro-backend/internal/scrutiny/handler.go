@@ -57,11 +57,11 @@ func (h *Handler) RegisterRoutes(rg *gin.RouterGroup) {
 }
 
 func isScrutinyOverviewStaff(role string) bool {
-	return role == "admin" || role == "superadmin" || role == "principal" || role == "vice_principal" || role == "secretary" || role == "assistente_alunni"
+	return role == "admin" || role == "secretary" || role == "segreteria" || role == "dsga" || role == "assistente" || role == "assistente_amministrativo" || role == "administrative_assistant" || role == "superadmin" || role == "principal" || role == "vice_principal" || role == "secretary" || role == "assistente_alunni"
 }
 
 func isScrutinyManagementStaff(role string) bool {
-	return role == "admin" || role == "superadmin" || role == "principal" || role == "vice_principal" || role == "secretary" || role == "teacher" || role == "coordinator" || role == "coordinatore_classe" || role == "assistente_alunni"
+	return role == "admin" || role == "secretary" || role == "segreteria" || role == "dsga" || role == "assistente" || role == "assistente_amministrativo" || role == "administrative_assistant" || role == "superadmin" || role == "principal" || role == "vice_principal" || role == "secretary" || role == "teacher" || role == "coordinator" || role == "coordinatore_classe" || role == "assistente_alunni"
 }
 
 func parseSemester(semStr string) int {

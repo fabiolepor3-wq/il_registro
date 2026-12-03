@@ -137,7 +137,7 @@ var RolesAllowed = []string{
 	"vice_principal",
 	"admin",
 	"superadmin",
-}
+, "segreteria", "assistente", "administrative_assistant", "ata"}
 
 func CanAccessVisitorRegistry(role string) bool {
 	for _, r := range RolesAllowed {

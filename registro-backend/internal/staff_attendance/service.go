@@ -86,7 +86,7 @@ func (s *Service) BulkRecordAttendance(ctx context.Context, actorRole, actorID, 
 
 // DeleteAttendance rimuove una presenza (solo admin/superadmin/dsga)
 func (s *Service) DeleteAttendance(ctx context.Context, actorRole, schoolID, id string) error {
-	allowedRoles := []string{"dsga", "principal", "admin", "superadmin"}
+	allowedRoles := []string{"dsga", "principal", "admin", "superadmin", "segreteria", "secretary", "assistente", "assistente_amministrativo", "administrative_assistant", "ata", "collaboratore_scolastico"}
 	allowed := false
 	for _, r := range allowedRoles {
 		if r == actorRole {
@@ -114,7 +114,7 @@ func (s *Service) RegisterBadgeSwipe(ctx context.Context, schoolID string, req B
 
 // ProcessBadgeSwipes elabora le timbrature pendenti e aggiorna le presenze
 func (s *Service) ProcessBadgeSwipes(ctx context.Context, actorRole, schoolID string) (int, error) {
-	allowedRoles := []string{"dsga", "principal", "admin", "superadmin"}
+	allowedRoles := []string{"dsga", "principal", "admin", "superadmin", "segreteria", "secretary", "assistente", "assistente_amministrativo", "administrative_assistant", "ata", "collaboratore_scolastico"}
 	allowed := false
 	for _, r := range allowedRoles {
 		if r == actorRole {
@@ -130,7 +130,7 @@ func (s *Service) ProcessBadgeSwipes(ctx context.Context, actorRole, schoolID st
 
 // AssignBadge associa un badge a un utente
 func (s *Service) AssignBadge(ctx context.Context, actorRole, schoolID, userID, badgeCode, notes string) error {
-	allowedRoles := []string{"dsga", "principal", "admin", "superadmin", "secretary"}
+	allowedRoles := []string{"dsga", "principal", "admin", "superadmin", "secretary", "segreteria", "assistente", "assistente_amministrativo", "administrative_assistant", "ata", "collaboratore_scolastico"}
 	allowed := false
 	for _, r := range allowedRoles {
 		if r == actorRole {

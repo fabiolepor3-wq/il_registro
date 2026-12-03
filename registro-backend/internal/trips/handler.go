@@ -72,7 +72,7 @@ func (h *Handler) ListTrips(c *gin.Context) {
 			targetStudentID = childID
 		}
 	}
-	if role == "teacher" || role == "admin" || role == "superadmin" || role == "secretary" || role == "principal" || role == "vice_principal" {
+	if role == "teacher" || role == "admin" || role == "secretary" || role == "segreteria" || role == "dsga" || role == "assistente" || role == "assistente_amministrativo" || role == "administrative_assistant" || role == "superadmin" || role == "secretary" || role == "principal" || role == "vice_principal" {
 		targetStudentID = "" // Staff sees all school trips
 	}
 
