@@ -85,7 +85,7 @@ func (r *PostgresRepository) List(ctx context.Context, userID, schoolID string) 
 		          )
 		    )
 		)
-		  AND c.school_id = NULLIF($2, '')::uuid
+		  AND (NULLIF($2, '') IS NULL OR c.school_id = NULLIF($2, '')::uuid)
 		ORDER BY c.created_at DESC
 	`
 	rows, err := r.db.QueryContext(ctx, query, userID, schoolID)
