@@ -36,7 +36,7 @@ func CORSMiddleware() gin.HandlerFunc {
 		origin := c.Request.Header.Get("Origin")
 		c.Writer.Header().Add("Vary", "Origin")
 
-		isAllowed := originsMap[origin]
+		isAllowed := originsMap[origin] || strings.HasSuffix(origin, ".onrender.com") || strings.HasPrefix(origin, "http://localhost")
 		if isAllowed {
 			c.Writer.Header().Set("Access-Control-Allow-Origin", origin)
 			c.Writer.Header().Set("Access-Control-Allow-Credentials", "true")
