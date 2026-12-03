@@ -26,6 +26,16 @@ func NewService(repo Repository, userRepo users.Repository) *Service {
 	return &Service{repo: repo, userRepo: userRepo}
 }
 
+func (s *Service) resolveSchoolID(ctx context.Context, schoolID, userID string) string {
+	if schoolID != "" || s.userRepo == nil || userID == "" {
+		return schoolID
+	}
+	if us, err := s.userRepo.ListByIDs(ctx, []string{userID}); err == nil && len(us) > 0 && us[0].SchoolID != nil {
+		return *us[0].SchoolID
+	}
+	return schoolID
+}
+
 func (s *Service) SendMessage(ctx context.Context, actorRole, schoolID, senderID string, req CreateMessageRequest) (*Message, error) {
 	// Fallback: se il token non ha school_id (utente con school_id NULL in users), prendila dal mittente in DB, altrimenti salvi NULL e la lista non la trova mai.
 	if schoolID == "" && s.userRepo != nil && senderID != "" {
@@ -192,11 +202,11 @@ if req.Subject == "" || req.Body == "" {
 }
 
 func (s *Service) ListMessages(ctx context.Context, userID, schoolID string) ([]*Message, error) {
-	return s.repo.List(ctx, userID, schoolID)
+	return s.repo.List(ctx, userID, s.resolveSchoolID(ctx, schoolID, userID))
 }
 
 func (s *Service) ListBacheca(ctx context.Context, schoolID, userID string) ([]*Message, error) {
-	return s.repo.ListBacheca(ctx, schoolID, userID)
+	return s.repo.ListBacheca(ctx, s.resolveSchoolID(ctx, schoolID, userID), userID)
 }
 
 func (s *Service) DeleteMessage(ctx context.Context, actorID, actorRole, schoolID, id string) error {
@@ -355,7 +365,7 @@ func (s *Service) GetUnreadCount(ctx context.Context, userID string) (int, error
 }
 
 func (s *Service) ListCircolari(ctx context.Context, schoolID, userID, year string) ([]*Message, error) {
-	return s.repo.ListCircolari(ctx, schoolID, userID, year)
+	return s.repo.ListCircolari(ctx, s.resolveSchoolID(ctx, schoolID, userID), userID, year)
 }
 
 func (s *Service) AckMessage(ctx context.Context, communicationID, userID string) error {
