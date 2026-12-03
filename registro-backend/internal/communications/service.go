@@ -53,7 +53,8 @@ func (s *Service) SendMessage(ctx context.Context, actorRole, schoolID, senderID
 		sid := schoolID
 		if req.SchoolID != nil && *req.SchoolID != "" { sid = *req.SchoolID }
 		fetch := func(role string, classID string) {
-			f := users.UserFilter{Role: role, SchoolID: &sid, ClassID: classID, Page: 1, PageSize: 10000}
+			f := users.UserFilter{Role: role, ClassID: classID, Page: 1, PageSize: 10000}
+			if sid != "" { f.SchoolID = &sid }
 			if list, _, err := s.userRepo.List(ctx, f); err == nil { add(list) }
 		}
 		if req.RecipientRoles.Teachers { fetch("teacher", "") }
@@ -81,7 +82,8 @@ func (s *Service) SendMessage(ctx context.Context, actorRole, schoolID, senderID
 		seen := map[string]bool{}
 		add := func(list []users.User) { for _, u := range list { if !seen[u.ID] { seen[u.ID] = true; req.Recipients = append(req.Recipients, u.ID) } } }
 		fetch := func(role, classID string) {
-			f := users.UserFilter{Role: role, SchoolID: &sid, ClassID: classID, Page: 1, PageSize: 10000}
+			f := users.UserFilter{Role: role, ClassID: classID, Page: 1, PageSize: 10000}
+			if sid != "" { f.SchoolID = &sid }
 			if list, _, err := s.userRepo.List(ctx, f); err == nil { add(list) }
 		}
 		if req.RecipientRoles.Teachers { fetch("teacher", "") }
