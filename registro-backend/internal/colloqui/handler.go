@@ -307,7 +307,7 @@ func (h *Handler) CreateAssembly(c *gin.Context) {
 	role := c.GetString("role")
 	schoolID := c.GetString("school_id")
 
-	if userID == "" || (role != "admin" && role != "superadmin" && role != "principal" && role != "vice_principal") {
+	if userID == "" || (role != "admin" && role != "superadmin" && role != "principal" && role != "vice_principal" && role != "secretary" && role != "segreteria" && role != "dsga" && role != "assistente" && role != "assistente_amministrativo" && role != "administrative_assistant" && role != "ata" && role != "collaboratore_scolastico") {
 		c.JSON(http.StatusForbidden, gin.H{"error": "forbidden: solo amministratori o dirigenti possono creare assemblee"})
 		return
 	}

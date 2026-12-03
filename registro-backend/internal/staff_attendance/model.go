@@ -31,7 +31,7 @@ var StaffRolesWithAttendanceWrite = []string{
 	"secretary",
 	"admin",
 	"superadmin",
-, "segreteria", "assistente", "administrative_assistant", "ata", "collaboratore_scolastico"}
+}
 
 // StaffRolesWithAttendanceRead contiene i ruoli che possono visualizzare la dashboard presenze del personale
 var StaffRolesWithAttendanceRead = []string{
@@ -44,7 +44,7 @@ var StaffRolesWithAttendanceRead = []string{
 	"secretary",
 	"admin",
 	"superadmin",
-, "segreteria", "assistente", "administrative_assistant", "ata", "collaboratore_scolastico"}
+}
 
 // IsATARole verifica se un ruolo è un ruolo ATA
 func IsATARole(role string) bool {

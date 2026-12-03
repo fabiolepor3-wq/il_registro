@@ -69,7 +69,7 @@ func (m *Middleware) RequireStaff() gin.HandlerFunc {
 			return
 		}
 
-		if role != "admin" && role != "superadmin" && role != "secretary" && role != "principal" && role != "vice_principal" && role != "dsga" {
+		if role != "admin" && role != "superadmin" && role != "secretary" && role != "segreteria" && role != "dsga" && role != "assistente" && role != "assistente_amministrativo" && role != "administrative_assistant" && role != "ata" && role != "collaboratore_scolastico" && role != "principal" && role != "vice_principal" {
 			c.JSON(http.StatusForbidden, ErrorResponse{
 				Error:   "forbidden",
 				Message: "staff access required",
