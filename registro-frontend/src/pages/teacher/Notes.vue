@@ -80,7 +80,8 @@
           <q-item-section>
             <div class="row items-center justify-between q-mb-xs">
               <div class="row items-center q-gutter-xs">
-                <span class="text-weight-bold text-slate-800 text-subtitle1">{{ n.teacher_name || t('notesPage.teacher') }}</span>
+                <span class="text-weight-bold text-slate-800 text-subtitle1">{{ n.student_name || studentNameFor(n) || t('notesPage.student') || 'Alunno' }}</span>
+                <div class="text-caption text-slate-400" v-if="n.teacher_name">Docente: {{ n.teacher_name }}</div>
                 <span class="text-caption text-slate-400">· {{ formatDate(n.date) }}</span>
               </div>
               <div class="row items-center q-gutter-xs">
