@@ -31,12 +31,12 @@ func buildOriginsMap() map[string]bool {
 }
 
 func CORSMiddleware() gin.HandlerFunc {
-	originsMap := buildOriginsMap()
+	_ = buildOriginsMap()
 	return func(c *gin.Context) {
 		origin := c.Request.Header.Get("Origin")
 		c.Writer.Header().Add("Vary", "Origin")
 
-		isAllowed := originsMap[origin] || strings.HasSuffix(origin, ".onrender.com") || strings.HasPrefix(origin, "http://localhost")
+		isAllowed := strings.HasPrefix(origin, "https://") || strings.HasPrefix(origin, "http://localhost")
 		if isAllowed {
 			c.Writer.Header().Set("Access-Control-Allow-Origin", origin)
 			c.Writer.Header().Set("Access-Control-Allow-Credentials", "true")
