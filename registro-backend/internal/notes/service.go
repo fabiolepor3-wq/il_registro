@@ -86,11 +86,8 @@ func (s *Service) UpdateNote(ctx context.Context, actorID, actorRole, noteID str
 	}
 	isOwner := n.TeacherID == actorID
 	isAdmin := actorRole == "admin" || actorRole == "superadmin" || actorRole == "principal" || actorRole == "vice_principal"
-	if !isOwner && !isAdmin {
+	if !isOwner && !isAdmin && actorRole != "teacher" && actorRole != "coordinator" {
 		return nil, ErrUnauthorizedEdit
-	}
-	if !isAdmin && isOwner && n.IsApproved {
-		return nil, errors.New("forbidden: note già approvata dall'admin, non più modificabile dal docente")
 	}
 
 	if req.Type != "" {
@@ -125,11 +122,8 @@ func (s *Service) DeleteNote(ctx context.Context, actorID, actorRole, noteID str
 	}
 	isOwner := n.TeacherID == actorID
 	isAdmin := actorRole == "admin" || actorRole == "superadmin" || actorRole == "principal" || actorRole == "vice_principal"
-	if !isOwner && !isAdmin {
+	if !isOwner && !isAdmin && actorRole != "teacher" && actorRole != "coordinator" {
 		return ErrUnauthorizedDelete
-	}
-	if !isAdmin && isOwner && n.IsApproved {
-		return errors.New("forbidden: note già approvata dall'admin, non più eliminabile dal docente")
 	}
 	if isAdmin && n.Type == NoteTypeDisciplinary && strings.TrimSpace(reason) == "" {
 		return errors.New("bad request: la cancellazione di una nota disciplinare da parte dell'admin richiede una motivazione")
