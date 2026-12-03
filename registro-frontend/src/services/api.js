@@ -6,7 +6,7 @@ export const getBaseURL = () => {
     const rawUrl = import.meta.env.VITE_API_URL;
     if (!rawUrl) {
         if (typeof window !== 'undefined' && window.location.hostname === 'il-registro-1.onrender.com') {
-            return 'https://registro-backend-fdu2.onrender.com/api/v1';
+            return 'https://il-registro.onrender.com/api/v1';
         }
         return '/api/v1';
     }
