@@ -27,6 +27,12 @@ func NewService(repo Repository, userRepo users.Repository) *Service {
 }
 
 func (s *Service) SendMessage(ctx context.Context, actorRole, schoolID, senderID string, req CreateMessageRequest) (*Message, error) {
+	// Fallback: se il token non ha school_id (utente con school_id NULL in users), prendila dal mittente in DB, altrimenti salvi NULL e la lista non la trova mai.
+	if schoolID == "" && s.userRepo != nil && senderID != "" {
+		if senderUsers, err := s.userRepo.ListByIDs(ctx, []string{senderID}); err == nil && len(senderUsers) > 0 && senderUsers[0].SchoolID != nil && *senderUsers[0].SchoolID != "" {
+			schoolID = *senderUsers[0].SchoolID
+		}
+	}
 	// Compatibilita' CircularCreator: title->subject, content->body, recipients:{ruoli} -> ID utente
 	if req.Subject == "" { req.Subject = req.Title }
 	if req.Body == "" { req.Body = req.Content }
