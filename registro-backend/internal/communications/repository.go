@@ -75,6 +75,9 @@ func (r *PostgresRepository) List(ctx context.Context, userID, schoolID string) 
 		        SELECT 1 FROM users u
 		        WHERE u.id = NULLIF($1, '')::uuid
 		          AND (TRUE)
+		    )
+		)
+		  AND (TRUE)
 		ORDER BY c.created_at DESC
 	`
 	rows, err := r.db.QueryContext(ctx, query, userID, schoolID)
