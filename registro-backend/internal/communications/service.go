@@ -159,7 +159,7 @@ if req.Subject == "" || req.Body == "" {
 	}
 
 	msg := &Message{
-		SchoolID:          req.SchoolID,
+		SchoolID:          &targetSchoolID,
 		SenderID:          senderID,
 		ReceiverIDs:       req.Recipients,
 		Subject:           req.Subject,
