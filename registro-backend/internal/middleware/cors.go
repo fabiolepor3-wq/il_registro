@@ -8,24 +8,21 @@ import (
 )
 
 func buildOriginsMap() map[string]bool {
-	allowedOriginsStr := os.Getenv("ALLOWED_ORIGINS")
-	var allowedOrigins []string
-	if allowedOriginsStr != "" {
-		allowedOrigins = strings.Split(allowedOriginsStr, ",")
-	} else {
-		allowedOrigins = []string{
-			"http://localhost:5173",
-			"http://localhost:3000",
-			"http://localhost:8080",
-			"http://localhost:9000",
-			"https://il-registro-1.onrender.com",
-			"https://registro-backend-fdu2.onrender.com",
-		}
-
+	defaults := []string{
+		"http://localhost:5173",
+		"http://localhost:3000",
+		"http://localhost:8080",
+		"http://localhost:9000",
+		"https://il-registro-1.onrender.com",
+		"https://registro-backend-fdu2.onrender.com",
+	}
+	all := append([]string{}, defaults...)
+	if v := os.Getenv("ALLOWED_ORIGINS"); v != "" {
+		all = append(all, strings.Split(v, ",")...)
 	}
 	originsMap := make(map[string]bool)
-	for _, o := range allowedOrigins {
-		trimmed := strings.TrimSpace(o)
+	for _, o := range all {
+		trimmed := strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(o), "/"))
 		if trimmed != "" && trimmed != "*" && (strings.HasPrefix(trimmed, "http://") || strings.HasPrefix(trimmed, "https://")) {
 			originsMap[trimmed] = true
 		}
