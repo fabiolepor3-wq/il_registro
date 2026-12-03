@@ -1,6 +1,7 @@
 package communications
 
 import (
+	"encoding/json"
 	"time"
 )
 
@@ -42,15 +43,44 @@ type SignatureReportResponse struct {
 	Signatures        []CommunicationSignature `json:"signatures"`
 }
 
+type RecipientRoles struct {
+	Teachers bool `json:"teachers"`
+	Parents  bool `json:"parents"`
+	Students bool `json:"students"`
+	Staff    bool `json:"staff"`
+}
 type CreateMessageRequest struct {
 	SchoolID           *string  `json:"school_id,omitempty"`
 	Recipients         []string `json:"recipients"`
-	Subject            string   `json:"subject" binding:"required"`
-	Body               string   `json:"body" binding:"required"`
+	Subject            string   `json:"subject"`
+	Body               string   `json:"body"`
+	Title              string   `json:"title,omitempty"`
+	Content            string   `json:"content,omitempty"`
+	RecipientRoles     *RecipientRoles `json:"-"`
+	SpecificClasses    []string `json:"specific_classes,omitempty"`
 	AttachmentURL      *string  `json:"attachment_url,omitempty"`
-	Type               string   `json:"type" binding:"required"` // 'circular', 'notice', 'internal'
+	Type               string   `json:"type"` // 'circular', 'notice', 'internal'
 	RequiresSignature  bool     `json:"requires_signature"`
-	SignatureDeadline  *string  `json:"signature_deadline,omitempty"` // YYYY-MM-DD or RFC3339
+	SignatureDeadline  *string  `json:"signature_deadline,omitempty"`
 	IsOfficialCircular bool     `json:"is_official_circular"`
 	CircularNumber     *int     `json:"circular_number,omitempty"`
+}
+func (r *CreateMessageRequest) UnmarshalJSON(data []byte) error {
+	type alias CreateMessageRequest
+	var a alias
+	var raw map[string]json.RawMessage
+	if err := json.Unmarshal(data, &raw); err != nil { return err }
+	if err := json.Unmarshal(data, &a); err != nil {
+		// recipients come oggetto {teachers:bool,...} non e' []string: riprova senza recipients
+		delete(raw, "recipients")
+		b, _ := json.Marshal(raw)
+		if err2 := json.Unmarshal(b, &a); err2 != nil { return err2 }
+	}
+	*r = CreateMessageRequest(a)
+	if v, ok := raw["recipients"]; ok && len(v) > 0 && v[0] == '{' {
+		var roles RecipientRoles
+		if err := json.Unmarshal(v, &roles); err == nil { r.RecipientRoles = &roles }
+		r.Recipients = nil
+	}
+	return nil
 }

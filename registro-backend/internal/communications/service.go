@@ -27,6 +27,32 @@ func NewService(repo Repository, userRepo users.Repository) *Service {
 }
 
 func (s *Service) SendMessage(ctx context.Context, actorRole, schoolID, senderID string, req CreateMessageRequest) (*Message, error) {
+	// Compatibilita' CircularCreator: title->subject, content->body, recipients:{ruoli} -> ID utente
+	if req.Subject == "" { req.Subject = req.Title }
+	if req.Body == "" { req.Body = req.Content }
+	if req.Type == "" { req.Type = "circular" }
+	if len(req.Recipients) == 0 && req.RecipientRoles != nil && s.userRepo != nil {
+		seen := map[string]bool{}
+		add := func(list []users.User) { for _, u := range list { if !seen[u.ID] { seen[u.ID] = true; req.Recipients = append(req.Recipients, u.ID) } } }
+		sid := schoolID
+		if req.SchoolID != nil && *req.SchoolID != "" { sid = *req.SchoolID }
+		fetch := func(role string, classID string) {
+			f := users.UserFilter{Role: role, SchoolID: &sid, ClassID: classID, Page: 1, PageSize: 10000}
+			if list, _, err := s.userRepo.List(ctx, f); err == nil { add(list) }
+		}
+		if req.RecipientRoles.Teachers { fetch("teacher", "") }
+		if req.RecipientRoles.Staff { for _, r := range []string{"secretary","segreteria","dsga","assistente","assistente_amministrativo","administrative_assistant","ata","collaboratore_scolastico"} { fetch(r, "") } }
+		if len(req.SpecificClasses) > 0 {
+			for _, cid := range req.SpecificClasses {
+				if req.RecipientRoles.Students { fetch("student", cid) }
+			}
+		} else {
+			if req.RecipientRoles.Students { fetch("student", "") }
+			if req.RecipientRoles.Parents { fetch("parent", ""); fetch("genitore", "") }
+		}
+		// Genitori per classe: se specific_classes + parents, prendi i genitori dei figli di quelle classi via GetChildren inverso non disponibile -> fallback: tutti i parent (verifica scuola gia' fatta sotto)
+		if req.RecipientRoles.Parents && len(req.SpecificClasses) > 0 { fetch("parent", ""); fetch("genitore", "") }
+	}
 	if actorRole != "admin" && actorRole != "superadmin" && actorRole != "teacher" && actorRole != "coordinator" && actorRole != "coordinatore_classe" && actorRole != "secretary" && actorRole != "segreteria" && actorRole != "dsga" && actorRole != "assistente" && actorRole != "assistente_amministrativo" && actorRole != "administrative_assistant" && actorRole != "ata" && actorRole != "collaboratore_scolastico" && actorRole != "principal" && actorRole != "vice_principal" && actorRole != "collaboratore_ds" {
 		return nil, errors.New("unauthorized: non hai i permessi per inviare comunicazioni")
 	}
