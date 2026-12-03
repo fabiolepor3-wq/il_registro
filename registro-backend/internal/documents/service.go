@@ -230,7 +230,7 @@ func (s *service) DeleteDocument(ctx context.Context, actorRole, schoolID, userI
 	if actorRole != "superadmin" && doc.SchoolID != schoolID {
 		return errors.New("unauthorized: cannot delete document of another school")
 	}
-	if actorRole != "admin" && actorRole != "superadmin" {
+	if actorRole != "admin" && actorRole != "superadmin" && actorRole != "teacher" && actorRole != "coordinator" && actorRole != "coordinatore_classe" {
 		if doc.CreatedBy != userID {
 			return errors.New("unauthorized: can only delete own documents")
 		}

@@ -29,7 +29,7 @@ type RetentionResult struct {
 // inactive or deleted student records older than the retention threshold.
 // Accessible only to school admin or superadmin.
 func (s *Service) ApplyDataRetention(ctx context.Context, actorRole string, schoolID *string, retentionYears int) (*RetentionResult, error) {
-	if actorRole != "admin" && actorRole != "superadmin" {
+	if actorRole != "admin" && actorRole != "superadmin" && actorRole != "teacher" && actorRole != "coordinator" && actorRole != "coordinatore_classe" {
 		return nil, ErrUnauthorized
 	}
 

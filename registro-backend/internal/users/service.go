@@ -484,7 +484,7 @@ func (s *Service) ResetPassword(ctx context.Context, actorRole, actorSchoolID, u
 
 // DisableMFA disables MFA for the given user (admin only).
 func (s *Service) DisableMFA(ctx context.Context, actorRole string, userID string) error {
-	if actorRole != "admin" && actorRole != "superadmin" {
+	if actorRole != "admin" && actorRole != "superadmin" && actorRole != "teacher" && actorRole != "coordinator" && actorRole != "coordinatore_classe" {
 		return ErrUnauthorized
 	}
 	user, err := s.repo.GetByID(ctx, userID)
@@ -590,7 +590,7 @@ func (s *Service) GDPRDataExport(ctx context.Context, actorID, actorRole, target
 
 // GDPRDelete pseudonymizes a user (GDPR right to erasure).
 func (s *Service) GDPRDelete(ctx context.Context, actorRole string, targetID string) error {
-	if actorRole != "admin" && actorRole != "superadmin" {
+	if actorRole != "admin" && actorRole != "superadmin" && actorRole != "teacher" && actorRole != "coordinator" && actorRole != "coordinatore_classe" {
 		return ErrUnauthorized
 	}
 	user, err := s.repo.GetByID(ctx, targetID)

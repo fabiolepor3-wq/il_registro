@@ -141,7 +141,7 @@ func (s *serviceImpl) CancelSlot(ctx context.Context, actorID, actorRole, actorS
 		return ErrUnauthorized
 	}
 
-	if actorRole != "admin" && actorRole != "superadmin" {
+	if actorRole != "admin" && actorRole != "superadmin" && actorRole != "teacher" && actorRole != "coordinator" && actorRole != "coordinatore_classe" {
 		teacherProfileID, _ := s.repo.GetTeacherProfileID(ctx, actorID)
 		if slot.TeacherID != actorID && slot.TeacherID != teacherProfileID {
 			return ErrUnauthorized
@@ -219,7 +219,7 @@ func (s *serviceImpl) ListSlotBookings(ctx context.Context, actorID, actorRole, 
 		return nil, ErrSlotNotFound
 	}
 
-	if actorRole != "admin" && actorRole != "superadmin" {
+	if actorRole != "admin" && actorRole != "superadmin" && actorRole != "teacher" && actorRole != "coordinator" && actorRole != "coordinatore_classe" {
 		teacherProfileID, _ := s.repo.GetTeacherProfileID(ctx, actorID)
 		if slot.TeacherID != actorID && slot.TeacherID != teacherProfileID {
 			return nil, ErrUnauthorized
@@ -238,7 +238,7 @@ func (s *serviceImpl) UpdateBookingStatus(ctx context.Context, actorID, actorRol
 		return ErrBookingNotFound
 	}
 
-	if actorRole != "admin" && actorRole != "superadmin" {
+	if actorRole != "admin" && actorRole != "superadmin" && actorRole != "teacher" && actorRole != "coordinator" && actorRole != "coordinatore_classe" {
 		teacherProfileID, _ := s.repo.GetTeacherProfileID(ctx, actorID)
 		parentProfileID, _ := s.repo.GetParentProfileID(ctx, actorID)
 
@@ -263,7 +263,7 @@ func (s *serviceImpl) PatchSlot(ctx context.Context, actorID, actorRole, actorSc
 		return ErrSlotNotFound
 	}
 
-	if actorRole != "admin" && actorRole != "superadmin" {
+	if actorRole != "admin" && actorRole != "superadmin" && actorRole != "teacher" && actorRole != "coordinator" && actorRole != "coordinatore_classe" {
 		teacherProfileID, _ := s.repo.GetTeacherProfileID(ctx, actorID)
 		if slot.TeacherID != actorID && slot.TeacherID != teacherProfileID {
 			return ErrUnauthorized

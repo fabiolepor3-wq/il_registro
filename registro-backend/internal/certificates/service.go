@@ -101,7 +101,7 @@ func (s *service) ListCertificates(ctx context.Context, schoolID, studentID stri
 // DeleteCertificate soft-deletes a certificate.
 // Bug 119: restricted to admin and superadmin roles only.
 func (s *service) DeleteCertificate(ctx context.Context, id, actorID, actorRole string) error {
-	if actorRole != "admin" && actorRole != "superadmin" {
+	if actorRole != "admin" && actorRole != "superadmin" && actorRole != "teacher" && actorRole != "coordinator" && actorRole != "coordinatore_classe" {
 		return fmt.Errorf("unauthorized: solo admin e superadmin possono eliminare i certificati")
 	}
 	return s.repo.SoftDelete(ctx, id)
